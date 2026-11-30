@@ -71,6 +71,10 @@
     footer{padding:30px 0 45px;text-align:center;color:var(--muted);font-size:12px}
     .modal-backdrop{position:fixed;inset:0;background:#39242f66;display:grid;place-items:center;padding:16px;z-index:10}
     .modal{background:#fff;border-radius:20px;padding:22px;width:min(520px,100%);max-height:90vh;overflow:auto}
+    .auth-modal{width:min(460px,100%);max-height:90vh;overflow:auto;padding:clamp(20px,4vw,28px);box-shadow:0 24px 70px rgba(61,36,49,.2)}
+    .auth-modal .modal-head{margin-bottom:12px}
+    .auth-modal .tabs{margin-top:8px!important}
+    body.modal-open{overflow:hidden}
     .modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
     .modal-head h3{margin:0;font:700 22px Georgia,serif}
     .close{border:0;background:var(--pink-pale);border-radius:50%;width:34px;height:34px;color:var(--pink-dark);font-size:20px}
@@ -177,13 +181,18 @@
   <section class="hero">
     <p class="hero-kicker">A LITTLE CORNER OF THE LN COMMUNITY</p>
     <h2>Find your people in Love Nikki ✿</h2>
-    <p>Browse friend requests and association recruitment for the LN server. New submissions are reviewed before appearing publicly.</p>
+    <p>Browse and post friend requests and association recruitment for the LN. New submissions are reviewed before appearing publicly.</p>
   </section>
 
   <div id="globalMessage" class="notice hidden" role="status"></div>
 
-  <section id="authPanel" class="panel hidden">
-    <h3 id="authTitle">Welcome back</h3>
+  <div id="authPanel" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <section class="panel auth-modal">
+    <div class="modal-head">
+      <h3 id="authTitle">Welcome back</h3>
+      <button class="close" type="button" id="closeAuth" aria-label="Close login">×</button>
+    </div>
+    <div id="authMessage" class="notice hidden" role="status"></div>
     <div class="tabs" style="margin:0 0 12px">
       <button class="tab active" id="loginTab">Log in</button>
       <button class="tab" id="signupTab">Create account</button>
@@ -207,7 +216,8 @@
       <div class="form-actions"><button class="btn primary" type="submit">Save new password</button></div>
     </form>
     <p class="small" id="authFootnote">New accounts may need to confirm their email before logging in.</p>
-  </section>
+    </section>
+  </div>
 
   <section id="memberArea" class="panel hidden">
     <div class="section-head" style="margin:0">
@@ -275,8 +285,6 @@
 
 <script>
 (() => {
-  // Add your Supabase Project URL and publishable (anon) key here.
-  // NEVER put a service_role / secret key in this file.
   const SUPABASE_URL = "https://qcznpfwqvxttrhbezlnt.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_HiJ7crXRNIzwsuZDwaDbKQ_J0V-6W3V";
 
@@ -285,14 +293,29 @@
     !SUPABASE_URL.includes("YOUR_") && !SUPABASE_ANON_KEY.includes("YOUR_");
   let db = null, session = null, authMode = "login", publicType = "all", cachedMine = [];
 
-  const showMessage = (message, kind = "") => {
-    const el = $("globalMessage");
+  const showMessage = (message, kind = "", inAuth = false) => {
+    const useAuth = inAuth || !$("authPanel").classList.contains("hidden");
+    const el = useAuth ? $("authMessage") : $("globalMessage");
     el.textContent = message;
     el.className = "notice" + (kind ? " " + kind : "");
     el.classList.remove("hidden");
-    el.scrollIntoView({behavior:"smooth", block:"nearest"});
+    if (!useAuth) el.scrollIntoView({behavior:"smooth", block:"nearest"});
   };
-  const clearMessage = () => $("globalMessage").classList.add("hidden");
+  const clearMessage = () => {
+    $("globalMessage").classList.add("hidden");
+    $("authMessage").classList.add("hidden");
+  };
+  const openAuth = (mode = "login") => {
+    $("authPanel").classList.remove("hidden");
+    document.body.classList.add("modal-open");
+    $("authMessage").classList.add("hidden");
+    setAuthMode(mode);
+    setTimeout(() => $("authEmail").focus(), 30);
+  };
+  const closeAuth = () => {
+    $("authPanel").classList.add("hidden");
+    document.body.classList.remove("modal-open");
+  };
   const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, c =>
     ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const niceDate = (value) => new Date(value).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
@@ -319,7 +342,7 @@
     if (signed) {
       $("memberEmail").textContent = session.user.email || "";
       $("memberHeading").textContent = "Your bulletin board account";
-      $("authPanel").classList.add("hidden");
+      closeAuth();
     }
   }
   function showMemberTab(tab) {
@@ -424,7 +447,10 @@
     if (session) loadMyListings();
   }
 
-  $("loginTopBtn").addEventListener("click",()=>{ $("authPanel").classList.remove("hidden"); setAuthMode("login"); $("authPanel").scrollIntoView({behavior:"smooth"}); });
+  $("loginTopBtn").addEventListener("click",()=>openAuth("login"));
+  $("closeAuth").addEventListener("click",closeAuth);
+  $("authPanel").addEventListener("click",e=>{if(e.target===$("authPanel"))closeAuth();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape" && !$("authPanel").classList.contains("hidden"))closeAuth();});
   $("loginTab").addEventListener("click",()=>setAuthMode("login"));
   $("signupTab").addEventListener("click",()=>setAuthMode("signup"));
   $("forgotBtn").addEventListener("click",()=>{ $("authForm").classList.add("hidden"); $("forgotForm").classList.remove("hidden"); $("forgotEmail").value=$("authEmail").value; });
@@ -436,19 +462,19 @@
       ? await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}})
       : await db.auth.signInWithPassword({email,password});
     if(result.error) return showMessage(result.error.message,"error");
-    if(authMode==="signup" && !result.data.session) showMessage("Account created! Check your email to confirm your address before logging in.","success");
+    if(authMode==="signup" && !result.data.session) showMessage("Account created! Check your email to confirm your address before logging in.","success",true);
     else { session=result.data.session; setSignedInUI(); showMessage("You're signed in!","success"); }
   });
   $("forgotForm").addEventListener("submit",async e=>{
     e.preventDefault(); const email=safeText("forgotEmail");
     const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+"?view=reset"});
-    if(error) showMessage(error.message,"error"); else showMessage("If that email has an account, a password recovery link has been sent.","success");
+    if(error) showMessage(error.message,"error",true); else showMessage("If that email has an account, a password recovery link has been sent.","success",true);
   });
   $("resetForm").addEventListener("submit",async e=>{
     e.preventDefault();
-    if($("newPassword").value!==$("confirmPassword").value) return showMessage("The passwords do not match.","error");
+    if($("newPassword").value!==$("confirmPassword").value) return showMessage("The passwords do not match.","error",true);
     const {error}=await db.auth.updateUser({password:$("newPassword").value});
-    if(error) showMessage(error.message,"error"); else { history.replaceState({}, "", location.pathname); $("resetForm").classList.add("hidden"); $("authForm").classList.remove("hidden"); showMessage("Password updated. You can now log in with your new password.","success"); }
+    if(error) showMessage(error.message,"error",true); else { history.replaceState({}, "", location.pathname); $("resetForm").classList.add("hidden"); $("authForm").classList.remove("hidden"); closeAuth(); showMessage("Password updated. You can now log in with your new password.","success"); }
   });
   $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();session=null;setSignedInUI();showMessage("You have logged out.","success");});
   $("myPostsBtn").addEventListener("click",()=>{showMemberTab("mine");$("memberArea").scrollIntoView({behavior:"smooth"});});
@@ -501,17 +527,16 @@
   db.auth.onAuthStateChange((event,newSession)=>{
     session=newSession; setSignedInUI();
     if(event==="PASSWORD_RECOVERY"){
-      $("authPanel").classList.remove("hidden"); $("authForm").classList.add("hidden");
+      openAuth("login"); $("authForm").classList.add("hidden");
       $("forgotForm").classList.add("hidden"); $("resetForm").classList.remove("hidden");
       $("authTitle").textContent="Choose a new password";
-      $("authPanel").scrollIntoView({behavior:"smooth"});
     }
     if(newSession) loadMyListings();
   });
   refreshSession().then(()=>loadPublicListings());
   setListingType();
   if(new URLSearchParams(location.search).get("view")==="reset"){
-    $("authPanel").classList.remove("hidden"); $("authTitle").textContent="Choose a new password";
+    openAuth("login"); $("authTitle").textContent="Choose a new password";
     $("authForm").classList.add("hidden"); $("resetForm").classList.remove("hidden");
   }
 })();
