@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff5f8">
+  <title>LN Community Board · Stylist Encyclopedia</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --ink:#493943; --muted:#8b7883; --pink:#d987a7; --pink-dark:#b85f84;
+      --pink-pale:#fff0f5; --paper:#fffafd; --line:#f0dce5; --green:#548b70;
+      --red:#b65c69; --shadow:0 12px 35px rgba(111,65,87,.08);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#fff4f8 0,#fffafd 360px,#fff 100%);
+      color:var(--ink);font:15px/1.55 "Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer}
+    a{color:var(--pink-dark)}
+    .wrap{width:min(1080px,calc(100% - 32px));margin:auto}
+    header{padding:28px 0 18px}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:12px}
+    .mark{width:44px;height:44px;border-radius:15px;background:#ffe3ed;display:grid;place-items:center;font-size:24px}
+    h1{font:700 clamp(23px,4vw,34px)/1.1 Georgia,serif;margin:0}
+    .sub{color:var(--muted);margin:7px 0 0}
+    .nav-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+    .btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 15px;border-radius:12px;font-weight:700}
+    .btn.primary{background:var(--pink);border-color:var(--pink);color:#fff}
+    .btn.soft{background:var(--pink-pale);border-color:#f5d5e1;color:var(--pink-dark)}
+    .btn.danger{color:var(--red);border-color:#efcbd2}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+    .hero{padding:22px 24px;margin:14px 0 20px;border:1px solid var(--line);border-radius:22px;
+      background:rgba(255,255,255,.78);box-shadow:var(--shadow)}
+    .hero h2{font:700 25px Georgia,serif;margin:0 0 6px}
+    .hero p{margin:0;color:var(--muted)}
+    .notice{padding:12px 14px;border-radius:12px;background:#fff6e8;border:1px solid #f3dfbd;color:#765c32;margin:12px 0}
+    .notice.error{background:#fff1f1;border-color:#f0d0d0;color:#9b4e56}
+    .notice.success{background:#eff9f1;border-color:#d1ead7;color:#477858}
+    .hidden{display:none!important}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 14px}
+    .tab{border:1px solid var(--line);background:#fff;padding:10px 15px;border-radius:999px;color:var(--muted);font-weight:700}
+    .tab.active{background:var(--pink-pale);border-color:#edc4d4;color:var(--pink-dark)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .panel,.listing{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+    .panel h3{font:700 20px Georgia,serif;margin:0 0 14px}
+    label{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
+    input,textarea,select{width:100%;border:1px solid #ead8e0;border-radius:11px;padding:11px 12px;background:#fff;color:var(--ink);outline:none}
+    input:focus,textarea:focus,select:focus{border-color:var(--pink);box-shadow:0 0 0 3px #fce8ef}
+    textarea{min-height:90px;resize:vertical}
+    .hint{font-size:12px;color:var(--muted);margin-top:5px}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+    .section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0 12px}
+    .section-head h2{font:700 23px Georgia,serif;margin:0}
+    .filters{display:flex;gap:9px;flex-wrap:wrap}
+    .filters input{width:min(260px,100%)}
+    .listing{display:flex;flex-direction:column;gap:10px}
+    .listing h3{font:700 19px Georgia,serif;margin:0}
+    .meta{font-size:12px;color:var(--muted)}
+    .pill{display:inline-flex;align-items:center;padding:4px 9px;border-radius:99px;background:var(--pink-pale);color:var(--pink-dark);font-size:11px;font-weight:800}
+    .pill.full{background:#f4f0f2;color:#786d73}
+    .pill.closed{background:#f7eeee;color:#9a6268}
+    .details{white-space:pre-wrap;overflow-wrap:anywhere}
+    .listing-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+    .empty{padding:28px;text-align:center;border:1px dashed #e8cbd7;border-radius:16px;color:var(--muted);background:#fff}
+    .small{font-size:12px;color:var(--muted)}
+    footer{padding:30px 0 45px;text-align:center;color:var(--muted);font-size:12px}
+    .modal-backdrop{position:fixed;inset:0;background:#39242f66;display:grid;place-items:center;padding:16px;z-index:10}
+    .modal{background:#fff;border-radius:20px;padding:22px;width:min(520px,100%);max-height:90vh;overflow:auto}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .modal-head h3{margin:0;font:700 22px Georgia,serif}
+    .close{border:0;background:var(--pink-pale);border-radius:50%;width:34px;height:34px;color:var(--pink-dark);font-size:20px}
+    @media(max-width:720px){.grid{grid-template-columns:1fr}.hero{padding:18px}.form-row{grid-template-columns:1fr}.top{align-items:flex-start}}
+  </style>
+</head>
+<body>
+<header class="wrap">
+  <div class="top">
+    <div class="brand">
+      <div class="mark">🌸</div>
+      <div><h1>LN Community Board</h1><p class="sub">A little place to find friends and associations</p></div>
+    </div>
+    <div class="nav-actions">
+      <a class="btn" href="index.html">← Stylist Encyclopedia</a>
+      <button class="btn soft hidden" id="myPostsBtn">My listings</button>
+      <button class="btn hidden" id="logoutBtn">Log out</button>
+      <button class="btn primary" id="loginTopBtn">Log in / Sign up</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h2>Find your people in Love Nikki ✿</h2>
+    <p>Browse friend requests and association recruitment for the LN server. New submissions are reviewed before appearing publicly.</p>
+  </section>
+
+  <div id="globalMessage" class="notice hidden" role="status"></div>
+
+  <section id="authPanel" class="panel hidden">
+    <h3 id="authTitle">Welcome back</h3>
+    <div class="tabs" style="margin:0 0 12px">
+      <button class="tab active" id="loginTab">Log in</button>
+      <button class="tab" id="signupTab">Create account</button>
+    </div>
+    <form id="authForm">
+      <label for="authEmail">Email address</label>
+      <input id="authEmail" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+      <label for="authPassword">Password</label>
+      <input id="authPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters">
+      <p class="hint">Email and password only. Your email is used for account access and is not shown on listings.</p>
+      <div class="form-actions"><button class="btn primary" id="authSubmit" type="submit">Log in</button><button class="btn" type="button" id="forgotBtn">Forgot password?</button></div>
+    </form>
+    <form id="forgotForm" class="hidden">
+      <label for="forgotEmail">Account email</label><input id="forgotEmail" type="email" required placeholder="you@example.com">
+      <div class="form-actions"><button class="btn primary" type="submit">Send recovery email</button><button class="btn" type="button" id="backAuthBtn">Back</button></div>
+      <p class="hint">We'll email a secure link to reset your password.</p>
+    </form>
+    <form id="resetForm" class="hidden">
+      <label for="newPassword">New password</label><input id="newPassword" type="password" required minlength="8" autocomplete="new-password">
+      <label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" required minlength="8" autocomplete="new-password">
+      <div class="form-actions"><button class="btn primary" type="submit">Save new password</button></div>
+    </form>
+    <p class="small" id="authFootnote">New accounts may need to confirm their email before logging in.</p>
+  </section>
+
+  <section id="memberArea" class="panel hidden">
+    <div class="section-head" style="margin:0">
+      <div><h2 id="memberHeading">Your account</h2><p class="small" id="memberEmail"></p></div>
+      <span class="pill">Signed in</span>
+    </div>
+    <div class="tabs">
+      <button class="tab active" id="newPostTab">Create a listing</button>
+      <button class="tab" id="myListingsTab">My listings</button>
+    </div>
+    <form id="listingForm">
+      <input type="hidden" id="editingId">
+      <div class="form-row">
+        <div><label for="listingType">Listing type</label><select id="listingType"><option value="friend">Looking for friends</option><option value="association">Association recruitment</option></select></div>
+        <div><label for="listingStatus">Recruitment status</label><select id="listingStatus"><option value="active">Active / recruiting</option><option value="full">Full / no slots</option><option value="closed">Closed</option></select></div>
+      </div>
+      <div id="friendFields">
+        <label for="playerName">In-game player name</label><input id="playerName" maxlength="60" required placeholder="Your LN player name">
+        <label for="gameId">In-game ID</label><input id="gameId" maxlength="30" required placeholder="Your Love Nikki ID">
+        <label for="friendIntro">Introduction</label><textarea id="friendIntro" maxlength="500" placeholder="Tell players what kind of friends you're looking for (max 500 characters)."></textarea>
+      </div>
+      <div id="associationFields" class="hidden">
+        <label for="associationName">Association name</label><input id="associationName" maxlength="80" placeholder="Your association's name">
+        <label for="associationId">Association ID</label><input id="associationId" maxlength="30" placeholder="Association ID, if applicable">
+        <div class="form-row">
+          <div><label for="associationLevel">Association level</label><input id="associationLevel" type="number" min="1" max="10" placeholder="Optional"></div>
+          <div><label for="availableSlots">Available slots</label><input id="availableSlots" type="number" min="0" max="99" placeholder="Optional"></div>
+        </div>
+        <label for="requirements">Requirements</label><textarea id="requirements" maxlength="500" placeholder="Activity expectations, contribution requirements, etc."></textarea>
+        <label for="associationDescription">Description</label><textarea id="associationDescription" maxlength="700" placeholder="Tell players about your association (max 700 characters)."></textarea>
+      </div>
+      <p class="hint">Your listing will be marked <b>Pending review</b> after submission. Do not include personal contact details.</p>
+      <div class="form-actions"><button class="btn primary" type="submit" id="saveListingBtn">Submit for approval</button><button class="btn hidden" type="button" id="cancelEditBtn">Cancel edit</button></div>
+    </form>
+    <div id="myListingsView" class="hidden"><div id="myListings" class="grid"></div></div>
+  </section>
+
+  <section id="publicBoard">
+    <div class="section-head">
+      <h2>Community listings</h2>
+      <div class="filters"><input id="searchListings" type="search" placeholder="Search names or descriptions…"><select id="statusFilter" aria-label="Filter status"><option value="all">All statuses</option><option value="active">Active</option><option value="full">Full</option><option value="closed">Closed</option></select></div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-public-type="all">All</button>
+      <button class="tab" data-public-type="friend">Friends</button>
+      <button class="tab" data-public-type="association">Associations</button>
+    </div>
+    <div id="publicListings" class="grid"><div class="empty">Connect your Supabase project to load the board.</div></div>
+  </section>
+</main>
+
+<div id="reportModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-head"><h3>Report listing</h3><button class="close" id="closeReport" aria-label="Close">×</button></div>
+    <form id="reportForm"><input type="hidden" id="reportListingId">
+      <label for="reportReason">Why are you reporting this listing?</label>
+      <select id="reportReason" required><option value="">Choose a reason</option><option>Spam or repeated post</option><option>Misleading information</option><option>Impersonation</option><option>Inappropriate content</option><option>Other</option></select>
+      <label for="reportDetails">Additional details (optional)</label><textarea id="reportDetails" maxlength="500" placeholder="Explain the issue briefly."></textarea>
+      <div class="form-actions"><button class="btn primary" type="submit">Send report</button><button class="btn" type="button" id="cancelReport">Cancel</button></div>
+    </form>
+  </div>
+</div>
+
+<footer class="wrap">Made for the LN community · Be kind, keep personal information private.</footer>
+
+<script>
+(() => {
+  // Add your Supabase Project URL and publishable (anon) key here.
+  // NEVER put a service_role / secret key in this file.
+  const SUPABASE_URL = "https://qcznpfwqvxttrhbezlnt.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_HiJ7crXRNIzwsuZDwaDbKQ_J0V-6W3V";
+
+  const $ = (id) => document.getElementById(id);
+  const configured = SUPABASE_URL.startsWith("https://") &&
+    !SUPABASE_URL.includes("YOUR_") && !SUPABASE_ANON_KEY.includes("YOUR_");
+  let db = null, session = null, authMode = "login", publicType = "all", cachedMine = [];
+
+  const showMessage = (message, kind = "") => {
+    const el = $("globalMessage");
+    el.textContent = message;
+    el.className = "notice" + (kind ? " " + kind : "");
+    el.classList.remove("hidden");
+    el.scrollIntoView({behavior:"smooth", block:"nearest"});
+  };
+  const clearMessage = () => $("globalMessage").classList.add("hidden");
+  const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, c =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const niceDate = (value) => new Date(value).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
+  const statusLabel = (s) => s === "full" ? "Full" : s === "closed" ? "Closed" : "Active";
+  const safeText = (id) => $(id).value.trim();
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    $("authTitle").textContent = mode === "signup" ? "Create your account" : "Welcome back";
+    $("authSubmit").textContent = mode === "signup" ? "Create account" : "Log in";
+    $("loginTab").classList.toggle("active", mode === "login");
+    $("signupTab").classList.toggle("active", mode === "signup");
+    $("authForm").classList.remove("hidden");
+    $("forgotForm").classList.add("hidden");
+    $("resetForm").classList.add("hidden");
+    $("authPassword").autocomplete = mode === "signup" ? "new-password" : "current-password";
+  }
+  function setSignedInUI() {
+    const signed = !!session?.user;
+    $("loginTopBtn").classList.toggle("hidden", signed);
+    $("logoutBtn").classList.toggle("hidden", !signed);
+    $("myPostsBtn").classList.toggle("hidden", !signed);
+    $("memberArea").classList.toggle("hidden", !signed);
+    if (signed) {
+      $("memberEmail").textContent = session.user.email || "";
+      $("memberHeading").textContent = "Your bulletin board account";
+      $("authPanel").classList.add("hidden");
+    }
+  }
+  function showMemberTab(tab) {
+    $("listingForm").classList.toggle("hidden", tab !== "new");
+    $("myListingsView").classList.toggle("hidden", tab !== "mine");
+    $("newPostTab").classList.toggle("active", tab === "new");
+    $("myListingsTab").classList.toggle("active", tab === "mine");
+    if (tab === "mine") loadMyListings();
+  }
+  function setListingType() {
+    const association = $("listingType").value === "association";
+    $("friendFields").classList.toggle("hidden", association);
+    $("associationFields").classList.toggle("hidden", !association);
+    $("playerName").required = !association;
+    $("gameId").required = !association;
+    $("associationName").required = association;
+  }
+  function resetListingForm() {
+    $("listingForm").reset();
+    $("editingId").value = "";
+    $("saveListingBtn").textContent = "Submit for approval";
+    $("cancelEditBtn").classList.add("hidden");
+    setListingType();
+  }
+  function listingCard(item, mine = false) {
+    const association = item.type === "association";
+    const details = item.details || {};
+    const title = association ? item.player_name : item.player_name;
+    const status = item.status || "active";
+    const desc = association
+      ? [details.description, details.requirements ? "Requirements: " + details.requirements : ""].filter(Boolean).join("\n\n")
+      : details.introduction || "";
+    const extra = association
+      ? `<div class="meta">${details.association_id ? "Association ID: " + escapeHTML(details.association_id) + " · " : ""}${details.association_level ? "Level " + escapeHTML(details.association_level) + " · " : ""}${details.available_slots !== "" && details.available_slots != null ? escapeHTML(details.available_slots) + " slots" : ""}</div>`
+      : `<div class="meta">LN ID: ${escapeHTML(item.ingame_id)}</div>`;
+    const moderation = mine ? `<span class="pill">${escapeHTML(item.moderation_status)}</span>` : "";
+    const actions = mine
+      ? `<button class="btn soft" data-edit="${item.id}">Edit</button><button class="btn" data-status="${item.id}" data-next="${status === "active" ? "closed" : "active"}">${status === "active" ? "Close listing" : "Reopen"}</button><button class="btn danger" data-delete="${item.id}">Delete</button>`
+      : `<button class="btn" data-report="${item.id}">Report</button>`;
+    return `<article class="listing">
+      <div class="section-head" style="margin:0"><span class="pill">${association ? "Association" : "Friend request"}</span><span class="pill ${escapeHTML(status)}">${statusLabel(status)}</span></div>
+      <h3>${escapeHTML(title)}</h3>${extra}<div class="details">${escapeHTML(desc || (association ? "Association recruitment listing." : "Looking for LN friends."))}</div>
+      <div class="meta">Posted ${niceDate(item.created_at)} ${moderation}</div>
+      <div class="listing-actions">${actions}</div>
+    </article>`;
+  }
+  function bindCardActions(container, mine = false) {
+    container.querySelectorAll("[data-report]").forEach(b => b.addEventListener("click", () => {
+      if (!session) return showMessage("Please log in before reporting a listing.", "error");
+      $("reportListingId").value = b.dataset.report; $("reportModal").classList.remove("hidden");
+    }));
+    if (!mine) return;
+    container.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => {
+      const item = cachedMine.find(x => x.id === b.dataset.edit); if (!item) return;
+      $("editingId").value = item.id; $("listingType").value = item.type; $("listingStatus").value = item.status;
+      setListingType();
+      if (item.type === "friend") {
+        $("playerName").value = item.player_name; $("gameId").value = item.ingame_id;
+        $("friendIntro").value = item.details?.introduction || "";
+      } else {
+        $("associationName").value = item.player_name; $("associationId").value = item.details?.association_id || "";
+        $("associationLevel").value = item.details?.association_level || "";
+        $("availableSlots").value = item.details?.available_slots ?? "";
+        $("requirements").value = item.details?.requirements || "";
+        $("associationDescription").value = item.details?.description || "";
+      }
+      $("saveListingBtn").textContent = "Save changes"; $("cancelEditBtn").classList.remove("hidden");
+      showMemberTab("new"); $("listingForm").scrollIntoView({behavior:"smooth"});
+    }));
+    container.querySelectorAll("[data-delete]").forEach(b => b.addEventListener("click", async () => {
+      if (!confirm("Delete this listing? This cannot be undone.")) return;
+      const {error} = await db.from("listings").delete().eq("id", b.dataset.delete);
+      if (error) showMessage(error.message, "error"); else { showMessage("Listing deleted.", "success"); loadMyListings(); loadPublicListings(); }
+    }));
+    container.querySelectorAll("[data-status]").forEach(b => b.addEventListener("click", async () => {
+      const {error} = await db.from("listings").update({status:b.dataset.next,updated_at:new Date().toISOString()}).eq("id",b.dataset.status);
+      if (error) showMessage(error.message, "error"); else { showMessage("Listing status updated.", "success"); loadMyListings(); loadPublicListings(); }
+    }));
+  }
+  async function loadPublicListings() {
+    if (!db) return;
+    const {data,error} = await db.from("listings").select("*").eq("moderation_status","approved").order("created_at",{ascending:false}).limit(100);
+    if (error) { $("publicListings").innerHTML = `<div class="empty">Couldn't load listings. ${escapeHTML(error.message)}</div>`; return; }
+    const query = safeText("searchListings").toLowerCase(), status = $("statusFilter").value;
+    const filtered = (data || []).filter(x => (publicType === "all" || x.type === publicType) &&
+      (status === "all" || x.status === status) &&
+      JSON.stringify([x.player_name,x.ingame_id,x.details]).toLowerCase().includes(query));
+    $("publicListings").innerHTML = filtered.length ? filtered.map(x=>listingCard(x)).join("") : `<div class="empty">No approved listings match your search yet.</div>`;
+    bindCardActions($("publicListings"));
+  }
+  async function loadMyListings() {
+    if (!session) return;
+    const {data,error} = await db.from("listings").select("*").eq("user_id",session.user.id).order("created_at",{ascending:false});
+    if (error) { $("myListings").innerHTML = `<div class="empty">${escapeHTML(error.message)}</div>`; return; }
+    cachedMine = data || [];
+    $("myListings").innerHTML = cachedMine.length ? cachedMine.map(x=>listingCard(x,true)).join("") : `<div class="empty">You haven't submitted any listings yet.</div>`;
+    bindCardActions($("myListings"),true);
+  }
+  async function refreshSession() {
+    const {data} = await db.auth.getSession(); session = data.session;
+    setSignedInUI();
+    if (session) loadMyListings();
+  }
+
+  $("loginTopBtn").addEventListener("click",()=>{ $("authPanel").classList.remove("hidden"); setAuthMode("login"); $("authPanel").scrollIntoView({behavior:"smooth"}); });
+  $("loginTab").addEventListener("click",()=>setAuthMode("login"));
+  $("signupTab").addEventListener("click",()=>setAuthMode("signup"));
+  $("forgotBtn").addEventListener("click",()=>{ $("authForm").classList.add("hidden"); $("forgotForm").classList.remove("hidden"); $("forgotEmail").value=$("authEmail").value; });
+  $("backAuthBtn").addEventListener("click",()=>setAuthMode("login"));
+  $("authForm").addEventListener("submit",async e=>{
+    e.preventDefault(); clearMessage();
+    const email=safeText("authEmail"), password=$("authPassword").value;
+    const result = authMode==="signup"
+      ? await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}})
+      : await db.auth.signInWithPassword({email,password});
+    if(result.error) return showMessage(result.error.message,"error");
+    if(authMode==="signup" && !result.data.session) showMessage("Account created! Check your email to confirm your address before logging in.","success");
+    else { session=result.data.session; setSignedInUI(); showMessage("You're signed in!","success"); }
+  });
+  $("forgotForm").addEventListener("submit",async e=>{
+    e.preventDefault(); const email=safeText("forgotEmail");
+    const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+"?view=reset"});
+    if(error) showMessage(error.message,"error"); else showMessage("If that email has an account, a password recovery link has been sent.","success");
+  });
+  $("resetForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    if($("newPassword").value!==$("confirmPassword").value) return showMessage("The passwords do not match.","error");
+    const {error}=await db.auth.updateUser({password:$("newPassword").value});
+    if(error) showMessage(error.message,"error"); else { history.replaceState({}, "", location.pathname); $("resetForm").classList.add("hidden"); $("authForm").classList.remove("hidden"); showMessage("Password updated. You can now log in with your new password.","success"); }
+  });
+  $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();session=null;setSignedInUI();showMessage("You have logged out.","success");});
+  $("myPostsBtn").addEventListener("click",()=>{showMemberTab("mine");$("memberArea").scrollIntoView({behavior:"smooth"});});
+  $("newPostTab").addEventListener("click",()=>showMemberTab("new"));
+  $("myListingsTab").addEventListener("click",()=>showMemberTab("mine"));
+  $("listingType").addEventListener("change",setListingType);
+  $("cancelEditBtn").addEventListener("click",resetListingForm);
+  $("listingForm").addEventListener("submit",async e=>{
+    e.preventDefault(); if(!session) return showMessage("Please log in first.","error");
+    const type=$("listingType").value, association=type==="association";
+    const player_name=association?safeText("associationName"):safeText("playerName");
+    const ingame_id=association?safeText("associationId"):safeText("gameId");
+    if(!player_name || (!association && !ingame_id)) return showMessage("Please complete the required fields.","error");
+    const details=association
+      ? {association_id:ingame_id,association_level:safeText("associationLevel"),available_slots:safeText("availableSlots"),requirements:safeText("requirements"),description:safeText("associationDescription")}
+      : {introduction:safeText("friendIntro")};
+    const payload={type,player_name,ingame_id:ingame_id||"Not provided",status:$("listingStatus").value,details,updated_at:new Date().toISOString()};
+    const editingId=$("editingId").value;
+    const result=editingId
+      ? await db.from("listings").update(payload).eq("id",editingId)
+      : await db.from("listings").insert({...payload,user_id:session.user.id,moderation_status:"pending"});
+    if(result.error) return showMessage(result.error.message,"error");
+    resetListingForm(); showMemberTab("mine");
+    showMessage(editingId?"Your listing was updated.":"Your listing was submitted and is waiting for approval.","success");
+    loadMyListings(); loadPublicListings();
+  });
+  $("searchListings").addEventListener("input",loadPublicListings);
+  $("statusFilter").addEventListener("change",loadPublicListings);
+  document.querySelectorAll("[data-public-type]").forEach(b=>b.addEventListener("click",()=>{
+    publicType=b.dataset.publicType;
+    document.querySelectorAll("[data-public-type]").forEach(x=>x.classList.toggle("active",x===b));
+    loadPublicListings();
+  }));
+  const closeReport=()=>{$("reportModal").classList.add("hidden");$("reportForm").reset();};
+  $("closeReport").addEventListener("click",closeReport); $("cancelReport").addEventListener("click",closeReport);
+  $("reportForm").addEventListener("submit",async e=>{
+    e.preventDefault(); if(!session) return showMessage("Please log in first.","error");
+    const reason=safeText("reportReason")+(safeText("reportDetails")?": "+safeText("reportDetails"):"");
+    const {error}=await db.from("reports").insert({listing_id:$("reportListingId").value,reporter_id:session.user.id,reason});
+    if(error) showMessage(error.message,"error"); else {closeReport();showMessage("Thank you. Your report has been submitted.","success");}
+  });
+
+  if (!configured || !window.supabase) {
+    showMessage("Setup needed: add your Supabase project URL and publishable/anon key near the top of this file's script. The page layout is ready, but account and listing features are not connected yet.","error");
+    $("publicListings").innerHTML='<div class="empty">Supabase is not connected yet. Add your project credentials to enable the board.</div>';
+    $("loginTopBtn").addEventListener("click",()=>showMessage("Connect Supabase first by filling in the two configuration values in board.html.","error"));
+    return;
+  }
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  db.auth.onAuthStateChange((event,newSession)=>{
+    session=newSession; setSignedInUI();
+    if(event==="PASSWORD_RECOVERY"){
+      $("authPanel").classList.remove("hidden"); $("authForm").classList.add("hidden");
+      $("forgotForm").classList.add("hidden"); $("resetForm").classList.remove("hidden");
+      $("authTitle").textContent="Choose a new password";
+      $("authPanel").scrollIntoView({behavior:"smooth"});
+    }
+    if(newSession) loadMyListings();
+  });
+  refreshSession().then(()=>loadPublicListings());
+  setListingType();
+  if(new URLSearchParams(location.search).get("view")==="reset"){
+    $("authPanel").classList.remove("hidden"); $("authTitle").textContent="Choose a new password";
+    $("authForm").classList.add("hidden"); $("resetForm").classList.remove("hidden");
+  }
+})();
+</script>
+</body>
+</html>
