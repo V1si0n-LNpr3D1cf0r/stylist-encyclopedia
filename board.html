@@ -33,6 +33,8 @@
     .btn:disabled{opacity:.55;cursor:not-allowed}
     .hero{padding:22px 24px;margin:14px 0 20px;border:1px solid var(--line);border-radius:22px;
       background:rgba(255,255,255,.78);box-shadow:var(--shadow)}
+    .hero-kicker{font-size:10px!important;font-weight:900;letter-spacing:.19em;color:#c27a98!important;margin:0 0 11px!important}
+    .hero-kicker:before{content:""!important}
     .hero h2{font:700 25px Georgia,serif;margin:0 0 6px}
     .hero p{margin:0;color:var(--muted)}
     .notice{padding:12px 14px;border-radius:12px;background:#fff6e8;border:1px solid #f3dfbd;color:#765c32;margin:12px 0}
@@ -73,6 +75,86 @@
     .modal-head h3{margin:0;font:700 22px Georgia,serif}
     .close{border:0;background:var(--pink-pale);border-radius:50%;width:34px;height:34px;color:var(--pink-dark);font-size:20px}
     @media(max-width:720px){.grid{grid-template-columns:1fr}.hero{padding:18px}.form-row{grid-template-columns:1fr}.top{align-items:flex-start}}
+
+    /* Sakura refresh — visual-only overrides; board logic and Supabase calls stay unchanged. */
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Nunito:wght@400;500;600;700;800;900&display=swap');
+    :root{
+      --ink:#493541;--muted:#927d88;--pink:#d77fa1;--pink-dark:#a94f76;
+      --pink-pale:#fff0f5;--paper:#fffafd;--line:#f1dce5;--green:#5e8b72;
+      --red:#b65c69;--shadow:0 18px 48px rgba(125,73,98,.09);
+      --shadow-soft:0 8px 24px rgba(125,73,98,.065);
+    }
+    body{
+      min-height:100vh;
+      background:
+        radial-gradient(ellipse at 8% 9%,rgba(255,220,233,.55),transparent 27rem),
+        radial-gradient(ellipse at 95% 22%,rgba(247,225,237,.62),transparent 25rem),
+        linear-gradient(180deg,#fff5f8 0,#fffafd 420px,#fff 100%);
+      color:var(--ink);font-family:'Nunito',system-ui,sans-serif;
+    }
+    .wrap{width:min(1120px,calc(100% - 42px))}
+    header{padding:25px 0 14px}
+    .top{padding:5px 0 14px;border-bottom:1px solid rgba(232,199,214,.7)}
+    .brand{gap:14px}
+    .mark{width:52px;height:52px;border-radius:18px;background:linear-gradient(145deg,#ffe3ed,#fff5f8);box-shadow:inset 0 0 0 1px #f5d4e1,0 5px 14px #d78ba51c;font-size:27px}
+    h1{font-family:'Cinzel',Georgia,serif;font-size:clamp(21px,3.6vw,31px);letter-spacing:.035em;color:#684455}
+    .sub{font-size:13px;letter-spacing:.015em;margin-top:5px}
+    .nav-actions{gap:8px}
+    .btn{padding:10px 16px;border-radius:999px;border-color:#edd9e2;background:rgba(255,255,255,.86);box-shadow:0 3px 10px rgba(114,67,88,.035);transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+    .btn:hover{transform:translateY(-1px);box-shadow:0 7px 16px rgba(114,67,88,.10)}
+    .btn.primary{background:linear-gradient(135deg,#dc8eac,#c96f94);border-color:#d17c9e;box-shadow:0 7px 18px rgba(201,111,148,.2)}
+    .btn.soft{background:#fff0f5;border-color:#f0d1de;color:#a65378}
+    .hero{
+      position:relative;isolation:isolate;overflow:hidden;
+      padding:36px clamp(22px,5vw,52px);margin:22px 0 25px;
+      border:1px solid #f0d8e3;border-radius:28px;
+      background:linear-gradient(112deg,rgba(255,255,255,.97) 0%,rgba(255,246,250,.94) 58%,rgba(255,232,241,.9) 100%);
+      box-shadow:var(--shadow);
+    }
+    .hero:before,.hero:after{position:absolute;z-index:-1;pointer-events:none;line-height:1;opacity:.17}
+    .hero:before{content:'✿';font-size:170px;right:8%;top:-38px;color:#d77fa1;transform:rotate(-18deg)}
+    .hero:after{content:'❀';font-size:105px;right:26%;bottom:-40px;color:#d77fa1;transform:rotate(15deg)}
+    .hero h2{font:600 clamp(25px,4vw,36px)/1.22 'Cinzel',Georgia,serif;letter-spacing:.015em;color:#70495b;margin:0 0 12px;max-width:700px}
+    .hero p{max-width:680px;color:#89727e;font-size:15px;line-height:1.75}
+    .hero p:before{content:'✧  ';color:#d27d9f}
+    .notice{border-radius:16px;padding:13px 17px;box-shadow:var(--shadow-soft)}
+    .panel,.listing{border:1px solid #f0dce5;border-radius:22px;background:rgba(255,255,255,.94);box-shadow:var(--shadow-soft)}
+    .panel{padding:clamp(18px,3vw,28px)}
+    .panel h3{font:600 21px 'Cinzel',Georgia,serif;color:#70495b}
+    .section-head{margin:30px 0 14px}
+    .section-head h2,#memberHeading{font:600 clamp(20px,3vw,25px) 'Cinzel',Georgia,serif;color:#70495b;letter-spacing:.015em}
+    .tabs{gap:9px;margin:19px 0 16px}
+    .tab{padding:9px 17px;border-radius:999px;border:1px solid #efdae3;background:#fff;color:#927d88;transition:all .18s ease}
+    .tab:hover{border-color:#dfabc0;color:#a65378}
+    .tab.active{background:linear-gradient(135deg,#fff0f5,#ffe6ef);border-color:#e8bfd0;color:#a65378;box-shadow:0 4px 12px rgba(201,111,148,.08)}
+    input,textarea,select{border:1px solid #ead8e0;border-radius:13px;padding:12px 14px;background:#fffdfd;transition:border-color .18s ease,box-shadow .18s ease}
+    input:focus,textarea:focus,select:focus{border-color:#d88eaa;box-shadow:0 0 0 4px rgba(236,190,208,.22)}
+    label{color:#735563;font-size:13px;letter-spacing:.01em}
+    .hint,.small{color:#9a8590;line-height:1.6}
+    .listing{padding:21px;gap:12px;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+    .listing:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(125,73,98,.11);border-color:#e9c7d6}
+    .listing h3{font:600 19px 'Cinzel',Georgia,serif;color:#70495b;line-height:1.4}
+    .meta{font-size:12px;color:#9a8590}
+    .pill{padding:5px 11px;border:1px solid #f1d7e2;background:#fff0f5;color:#a65378;letter-spacing:.025em}
+    .pill.full{background:#f5f1f3;border-color:#e9e1e5;color:#82737a}
+    .pill.closed{background:#fbf0f0;border-color:#efd9dc;color:#a36b72}
+    .empty{padding:38px 24px;border:1px dashed #e6c6d5;border-radius:20px;background:rgba(255,255,255,.72);color:#987f8c}
+    .modal-backdrop{backdrop-filter:blur(5px);background:rgba(65,42,54,.38)}
+    .modal{border:1px solid #f0dce5;border-radius:24px;box-shadow:0 24px 70px rgba(61,36,49,.2);padding:25px}
+    .modal-head h3{font:600 22px 'Cinzel',Georgia,serif;color:#70495b}
+    .close{transition:transform .18s ease}.close:hover{transform:rotate(8deg)}
+    footer{padding:38px 0 48px;color:#a08d97}
+    @media(max-width:720px){
+      .wrap{width:min(100% - 26px,1120px)}
+      header{padding-top:17px}
+      .hero{margin-top:17px;border-radius:22px;padding:26px 21px}
+      .hero:before{font-size:125px;right:2%;top:-14px}
+      .hero:after{font-size:78px;right:19%;bottom:-28px}
+      .nav-actions{width:100%}.nav-actions .btn{font-size:12px;padding:9px 13px}
+      .panel{border-radius:19px}
+    }
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
   </style>
 </head>
 <body>
@@ -93,6 +175,7 @@
 
 <main class="wrap">
   <section class="hero">
+    <p class="hero-kicker">A LITTLE CORNER OF THE LN COMMUNITY</p>
     <h2>Find your people in Love Nikki ✿</h2>
     <p>Browse friend requests and association recruitment for the LN server. New submissions are reviewed before appearing publicly.</p>
   </section>
