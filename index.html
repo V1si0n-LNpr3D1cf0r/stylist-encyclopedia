@@ -904,6 +904,7 @@ body.dark .btn.danger{color:#ff9d8d}
       <div class="eyebrow">Love Nikki • Fan-made database</div>
       <h2>Your wardrobe, organized.</h2>
     </div>
+    <a href="board.html">Community Board</a>
     <div class="app-announcement">
 
   <div class="app-announcement-text">
@@ -926,7 +927,6 @@ body.dark .btn.danger{color:#ff9d8d}
     </a>
   </div>
 </div>
-    <a href="board.html">Community Board</a>
     <div class="stats">
       <div class="stat"><b id="statItems">—</b><span>Wardrobe Items</span></div>
       <div class="stat"><b id="statOwned">0</b><span>Owned Items</span></div>
@@ -1921,7 +1921,7 @@ function itemMatches(item){
   const accessorySubtype=document.getElementById("accessorySubtypeFilter").value;
   const tag1=document.getElementById("tag1Filter").value, tag2=document.getElementById("tag2Filter").value;
   const pose=document.getElementById("poseFilter").checked, animated=document.getElementById("animatedFilter").checked, inSuit=document.getElementById("inSuitFilter").checked;
-  const colors=[val(item,"maincolor","main color"),val(item,"othercolor","other color"),val(item,"tertiary")];
+  const colors=[val(item,"maincolor","main color"),val(item,"othercolor","other color"),val(item,"tertiary")];if(type && val(item,"type").toLowerCase()!==type)return false;
   if (accessorySubtype && (val(item, "type").toLowerCase() !== "accessory" || val(item, "subtype") !== accessorySubtype)) return false; if(rarity && String(item.rarity)!==rarity)return false; if(cat && val(item,"category")!==cat)return false;
   if(color && !colors.includes(color))return false; if(other && !colors.includes(other))return false; if(tertiary && !colors.includes(tertiary))return false;
   if(tag && ![val(item,"tag1"),val(item,"tag2")].includes(tag))return false; if(tag1 && val(item,"tag1")!==tag1)return false; if(tag2 && val(item,"tag2")!==tag2)return false;
