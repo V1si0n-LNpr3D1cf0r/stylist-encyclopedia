@@ -813,7 +813,6 @@ body.dark .btn.danger{color:#ff9d8d}
     object-fit: contain;
   }
 
-  /* Checklist header */
   .suit-gallery-checklist-head {
     display: flex;
     flex-wrap: wrap;
@@ -828,7 +827,6 @@ body.dark .btn.danger{color:#ff9d8d}
     box-sizing: border-box;
   }
 
-  /* Item rows */
   .suit-gallery-item-row {
     display: grid;
     grid-template-columns: 52px minmax(0, 1fr);
@@ -1593,28 +1591,6 @@ const repo = `https://V1si0n-LNpr3D1cf0r.github.io/${repos[type]}`;
     return base + encodeURIComponent(`${suitName}-${cleanId}`) + ".png";
   }
 };
-
-function getShareUrl(params) {
-  const url = new URL(window.location.href);
-
-  Object.entries(params).forEach(([key, value]) => {
-    url.searchParams.set(key, value);
-  });
-
-  return url.toString();
-}
-
-async function copyShareUrl(params) {
-  const url = getShareUrl(params);
-
-  try {
-    await navigator.clipboard.writeText(url);
-    alert("Share link copied!");
-  } catch (error) {
-    console.error("Could not copy share link:", error);
-    prompt("Copy this share link:", url);
-  }
-}
 
 function ownedKey(sid){ return "lnOwned:" + sid; }
 function readOwned(sid){
@@ -3379,12 +3355,6 @@ function renderSuitGalleryModalContent() {
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
   <button
-    type="button"
-    class="btn secondary"
-    id="shareSuitBtn"
-  >↗ Share</button>
-
-  <button
     class="close"
     onclick="closeModal()"
     aria-label="Close Suit Gallery"
@@ -3469,30 +3439,6 @@ function renderSuitGalleryModalContent() {
     });
   });
 
-  const shareSuitBtn = document.getElementById("shareSuitBtn");
-
-if (shareSuitBtn) {
-  shareSuitBtn.addEventListener("click", async () => {
-    const url = new URL(window.location.href);
-
-    // Remove other shared-content parameters.
-    url.searchParams.delete("item");
-    url.searchParams.delete("scorer");
-    url.searchParams.set("suit", String(suit.suit_id));
-    url.searchParams.set(
-      "server",
-      state.suitGallery.server || wardrobeServerId()
-    );
-
-    try {
-      await navigator.clipboard.writeText(url.toString());
-      shareSuitBtn.textContent = "✓ Copied!";
-    } catch (error) {
-      console.error("Share link copy failed:", error);
-      prompt("Copy your suit link:", url.toString());
-    }
-  });
-}
 }
 
 function suitGalleryNextImage() {
@@ -4053,38 +3999,8 @@ document.addEventListener("selectstart", event => {
 
 
 async function boot() {
-  const params = new URLSearchParams(window.location.search);
-  const sharedServer = params.get("server");
-  const sharedSuitId = params.get("suit");
-  const sharedScorerConfig = params.get("scorer");
-
-  if (
-    sharedServer &&
-    (window.LN_SERVERS || []).some(server => server.id === sharedServer)
-  ) {
-    try {
-      localStorage.setItem("lnos.server", JSON.stringify(sharedServer));
-    } catch (e) {
-      console.warn("Could not save shared server:", e);
-    }
-  }
-
   updateOwnedUI();
-
-  if (sharedSuitId) {
-  setView("suitgallery", true);
-
-    const container = document.getElementById("suitGalleryResults");
-
-    if (container) {
-      container.innerHTML =
-        '<div class="loading">Loading shared suit…</div>';
-    }
-  } else if (sharedScorerConfig) {
-  setView("scorer");
-} else {
   state.view = "cards";
-}
 
   const serverNamesPromise = loadServerNames();
   const itemsPromise = loadItems();
@@ -4092,35 +4008,6 @@ async function boot() {
   const themesPromise = loadThemes();
   const musicPromise = loadMusic();
   const taskSuitsPromise = loadTaskSuits();
-
-  if (sharedSuitId) {
-    await Promise.allSettled([
-      itemsPromise,
-      loadSuitGallery()
-    ]);
-
-    updateOwnedUI();
-
-    const suit = state.suitGallery.suits.find(
-      s => String(s.suit_id) === String(sharedSuitId)
-    );
-
-    if (suit) {
-      openSuitFromGallery(suit);
-    } else {
-      console.warn("Shared suit not found:", sharedSuitId);
-    }
-
-    Promise.allSettled([
-      serverNamesPromise,
-      breakdownsPromise,
-      themesPromise,
-      musicPromise,
-      taskSuitsPromise
-    ]);
-
-    return;
-  }
 
   await Promise.allSettled([
     serverNamesPromise,
@@ -4589,19 +4476,8 @@ if (typeof module !== 'undefined') module.exports = Engine;
   var owned = null, ownedRaw = [];
   var stageType = store('stageType') || 'Maiden';
 
-var sharedScorerConfig =
-  new URLSearchParams(window.location.search).get('scorer');
-
-if (sharedScorerConfig) {
-  sharedCustomStage = decodeCustomStage(sharedScorerConfig);
-
-  if (sharedCustomStage) {
-    stageType = 'Custom';
-  }
-}
   var stageCode = store('stageCode') || 'MV1C1S1';
   var customStage = store('custom') || { w: [0, 20, 0, 20, 0, 20, 0, 20, 0, 20], tag: [0, 0], tw: [0, 0] };
-  var sharedCustomStage = null;
   var optimize = store('optimize'); if (optimize === null) optimize = true;
   var overrides = {};
   var openSlot = null;
@@ -4639,11 +4515,6 @@ if (sharedScorerConfig) {
 
   var useAll = false;
   var wardUnresolved = 0;
-  /* Resolve every stored id to the canonical internal_id of a real item.
-     The previous version UNIONed the display id ("hair1", "accessory484")
-     into the same Set as the numeric internal_id.  Each of those aliases is
-     a separate Set entry, so the Scorer's "owned.size" counted identifiers
-     instead of items and drifted above My Wardrobe, which counts items. */
   function siteOwnedIds() {
     var raw = [];
     try { raw = JSON.parse(localStorage.getItem('lnOwned:' + server) || '[]'); } catch (e) { raw = []; }
@@ -4798,7 +4669,7 @@ if (sharedScorerConfig) {
     bindStageFields();
   }
   function renderCustom() {
-    var cs = sharedCustomStage || customStage, h = '<div class="small muted">' + esc(t('custom')) + '</div><div class="custom-grid">'; 
+    var cs = customStage, h = '<div class="small muted">' + esc(t('custom')) + '</div><div class="custom-grid">'; 
     for (var p = 0; p < 5; p++) {
       var a = 2 * p, b = a + 1, side = cs.w[b] > 0 && !(cs.w[a] > 0) ? b : a, val = cs.w[side] || 0;
       h += '<div class="custom-pair"><div class="seg" role="group">' +
@@ -4813,9 +4684,6 @@ if (sharedScorerConfig) {
       '<label class="f"><span>' + esc(t('bonus')) + '</span><input type="number" id="ctw1" min="0" value="' + (cs.tw[0] || 0) + '"></label></div>' +
       '<div class="row">' + sel('ct2', t('tag2'), tagOpts(cs.tag[1])) +
       '<label class="f"><span>' + esc(t('bonus')) + '</span><input type="number" id="ctw2" min="0" value="' + (cs.tw[1] || 0) + '"></label></div>';
-      h += '<div style="margin-top:12px;">' +
-  '<button type="button" class="btn" id="shareCustomStageBtn">' +
-  '↗ Share Custom Level</button></div>';
     return h;
   }
   function readCustom() {
@@ -4838,60 +4706,11 @@ if (sharedScorerConfig) {
     tw: [+$('ctw1').value || 0, +$('ctw2').value || 0]
   };
 
-  if (sharedCustomStage) {
-    sharedCustomStage = updated;
-  } else {
-    customStage = updated;
-    store('custom', customStage);
-  }
+  customStage = updated;
+  store('custom', customStage);
 }
 
-function encodeCustomStage() {
-  readCustom();
-
-  const data = {
-    w: customStage.w,
-    tag: customStage.tag,
-    tw: customStage.tw
-  };
-
-  return btoa(
-    encodeURIComponent(JSON.stringify(data))
-  );
-}
-
-function decodeCustomStage(encoded) {
-  try {
-    var data = JSON.parse(
-      decodeURIComponent(atob(encoded))
-    );
-
-    if (
-      !data ||
-      !Array.isArray(data.w) || data.w.length !== 10 ||
-      !Array.isArray(data.tag) || data.tag.length !== 2 ||
-      !Array.isArray(data.tw) || data.tw.length !== 2
-    ) {
-      return null;
-    }
-
-    return {
-      w: data.w.map(v => Math.max(0, Number(v) || 0)),
-      tag: data.tag.map(v => Math.max(0, Number(v) || 0)),
-      tw: data.tw.map(v => Math.max(0, Number(v) || 0))
-    };
-  } catch (e) {
-    console.warn('Invalid shared custom stage:', e);
-    return null;
-  }
-}
-
-  function bindStageFields() {
-    var shareBtn = $('shareCustomStageBtn');
-
-if (shareBtn) {
-  shareBtn.addEventListener('click', shareCustomStage);
-}
+function bindStageFields() {
     var box = $('stageFields');
     box.querySelectorAll('select').forEach(function (s) {
       s.addEventListener('change', function () {
@@ -4914,7 +4733,7 @@ if (shareBtn) {
   }
   function currentStage() {
     if (stageType === 'Custom') {
-  var cs = sharedCustomStage || customStage;
+  var cs = customStage;
 
   return {
     code: 'CUSTOM',
@@ -4954,49 +4773,13 @@ if (shareBtn) {
   function compute() {
     var st = currentStage();
     lastStage = st;
-    if (!sharedCustomStage) store('stageType', stageType); if (stageType !== 'Custom') store('stageCode', stageCode);
+    store('stageType', stageType); if (stageType !== 'Custom') store('stageCode', stageCode);
     renderStageInfo(st);
     if (!st) { $('result').innerHTML = '<div class="empty">' + esc(t('emptyRes')) + '</div>'; return; }
     lastRanked = E.rankAll(db, st, owned);
     lastOutfit = E.buildOutfit(db, lastRanked, { optimize: optimize, overrides: overrides });
     renderResult();
   }
-
-  function shareCustomStage() {
-  readCustom();
-
-  var cs = sharedCustomStage || customStage;
-
-  var encoded = btoa(
-    encodeURIComponent(JSON.stringify({
-      w: cs.w,
-      tag: cs.tag,
-      tw: cs.tw
-    }))
-  );
-
-  var url = new URL(window.location.href);
-
-  url.searchParams.delete('suit');
-  url.searchParams.delete('item');
-  url.searchParams.set('server', wardrobeServerId());
-  url.searchParams.set('scorer', encoded);
-
-  var btn = $('shareCustomStageBtn');
-
-  navigator.clipboard.writeText(url.toString())
-    .then(function () {
-      if (!btn) return;
-
-      btn.textContent = '✓ Copied!';
-      setTimeout(function () {
-        btn.textContent = '↗ Share Custom Level';
-      }, 2000);
-    })
-    .catch(function () {
-      prompt('Copy your Custom Level link:', url.toString());
-    });
-}
 
   function stageLabel(st) {
     if (st.type === 'Custom') return t('types').Custom;
@@ -5071,11 +4854,9 @@ if (shareBtn) {
     var lnk = ev.target.closest('.item-name-link');
     if (lnk) {
       var key = lnk.getAttribute('data-open');
-      // Prefer the full wardrobe item (matching by canonical internal_id / scorer_id)
       var wardrobeItem = typeof state !== 'undefined' && state.items
         ? state.items.find(function(i){ return String(i.internal_id || i.scorer_id || i.id) === String(key); })
         : null;
-      // Fallback to the scorer's own item if no wardrobe match exists
       var scorerItem = db.clothes.find(function(c){return String(c.id)===String(key);});
       var item = wardrobeItem || scorerItem;
       if (item) openItem(item);
