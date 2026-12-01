@@ -786,7 +786,6 @@ body.dark .btn.danger{color:#ff9d8d}
     box-sizing: border-box;
   }
 
-  /* Suit detail modal */
   .suit-gallery-detail-grid {
     display: flex;
     flex-direction: column;
@@ -1225,15 +1224,57 @@ body.dark .btn.danger{color:#ff9d8d}
     <div class="data-server"><span class="ds-label">Data from</span><span class="js-server-btns"></span><small class="js-server-note"></small></div>
   </div>
 
-  <div class="panel">
-    <div class="breakdown-toolbar" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-      <input
-        class="field suit-gallery-search"
-        id="suitGallerySearch"
-        placeholder="Search suit name..."
-        style="flex:1;min-width:200px;"
-      >
-    </div>
+<div class="panel">
+  <div class="breakdown-toolbar" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+    <input
+      class="field suit-gallery-search"
+      id="suitGallerySearch"
+      placeholder="Search suit name..."
+      style="flex:1;min-width:200px;"
+      oninput="filterSuitGallery()"
+    >
+
+    <select
+      class="field"
+      id="suitGalleryCategory"
+      onchange="filterSuitGallery()"
+      style="min-width:180px;"
+    >
+      <option value="">All Categories</option>
+      <option value="7">Festivals</option>
+      <option value="8">Troupe</option>
+      <option value="9">Four Seasons</option>
+      <option value="10">Stars</option>
+      <option value="11">Apple</option>
+      <option value="12">Lilith</option>
+      <option value="13">Cloud</option>
+      <option value="14">Pigeon</option>
+      <option value="15">North</option>
+      <option value="16">Wasteland</option>
+      <option value="17">Ruin Island</option>
+      <option value="18">Happiness</option>
+      <option value="19">Story Suits</option>
+      <option value="20">Treasured Memories</option>
+      <option value="21">Wonder Museum</option>
+      <option value="22">Fossil Hall</option>
+      <option value="23">Star Hall</option>
+      <option value="24">Imperial Garden</option>
+      <option value="25">Wu Elegance</option>
+      <option value="26">Treasure</option>
+      <option value="27">Classic</option>
+      <option value="28">Luxury</option>
+      <option value="29">Fairy Tale</option>
+      <option value="30">Gallery</option>
+      <option value="31">Secret Hall</option>
+      <option value="32">Yue Charm</option>
+      <option value="33">Chronicles of Time</option>
+    </select>
+  </div>
+
+  <div
+    id="suitGalleryCounter"
+    style="font-size:12px;opacity:.75;margin-bottom:12px;"
+  >Showing 0 suits</div>
 
     <div id="suitGalleryResults" class="grid">
       <div class="loading">Loading suits...</div>
@@ -1553,6 +1594,28 @@ const repo = `https://V1si0n-LNpr3D1cf0r.github.io/${repos[type]}`;
   }
 };
 
+function getShareUrl(params) {
+  const url = new URL(window.location.href);
+
+  Object.entries(params).forEach(([key, value]) => {
+    url.searchParams.set(key, value);
+  });
+
+  return url.toString();
+}
+
+async function copyShareUrl(params) {
+  const url = getShareUrl(params);
+
+  try {
+    await navigator.clipboard.writeText(url);
+    alert("Share link copied!");
+  } catch (error) {
+    console.error("Could not copy share link:", error);
+    prompt("Copy this share link:", url);
+  }
+}
+
 function ownedKey(sid){ return "lnOwned:" + sid; }
 function readOwned(sid){
   try{
@@ -1791,17 +1854,17 @@ function updateOwnedUI() {
   }
   if (ownedBar) ownedBar.style.width = pct + "%";
 }
-function setView(name){
+function setView(name, skipSuitGalleryLoad = false){
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
   document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
   state.view=name;window.scrollTo({top:0,behavior:"smooth"});
   closeMobileSidebar();
   if(name==="closet")renderCloset();
-  if(name==="suitgallery"){
-    const serverId = wardrobeServerId();
-    if(state.suitGallery.loaded && state.suitGallery.server === serverId) renderSuitGallery();
-    else loadSuitGallery();
-  }
+  if(name==="suitgallery" && !skipSuitGalleryLoad){
+  const serverId = wardrobeServerId();
+  if(state.suitGallery.loaded && state.suitGallery.server === serverId) renderSuitGallery();
+  else loadSuitGallery();
+}
   if(name==="scorer"&&window.lnScorerShow)window.lnScorerShow();
 }
 
@@ -1900,7 +1963,7 @@ function populateSelect(id,values,label){
 }
 function initItemFilters(){
   populateSelect("typeFilter",["Hair","Dress","Coat","Top","Bottom","Hosiery","Shoes","Makeup","Accessory","Soul"],"All Types");
-  const cats = [...state.items.map(i=>val(i,"category")),"Apple","Lilith","Cloud","Pigeon","North","Wasteland","Ruin","Story Suits","Classic","Luxury","Festivals","Troupe","4 Seasons","Stars","Happiness","Wonder Museum","Fairytale","Gallery"];
+  const cats = [...state.items.map(i=>val(i,"category")),"Apple","Lilith","Cloud","Pigeon","North","Wasteland","Ruin","Story Suits","Classic","Luxury","Festivals","Troupe","4 Seasons","Stars","Happiness","Gallery"];
   populateSelect("categoryFilter",cats,"All Category");
   populateSelect("closetCatFilter",cats,"All Categories");
   populateSelect("colorFilter",state.items.map(i=>val(i,"maincolor","main color")),"All Main Colors");
@@ -3314,7 +3377,19 @@ function renderSuitGalleryModalContent() {
           ${esc(suit.name)}
         </h3>
       </div>
-      <button class="close" onclick="closeModal()" aria-label="Close Suit Gallery">×</button>
+      <div style="display:flex;gap:8px;align-items:center;">
+  <button
+    type="button"
+    class="btn secondary"
+    id="shareSuitBtn"
+  >↗ Share</button>
+
+  <button
+    class="close"
+    onclick="closeModal()"
+    aria-label="Close Suit Gallery"
+  >×</button>
+</div>
     </div>
 
     <div class="suit-gallery-detail-grid">
@@ -3393,6 +3468,31 @@ function renderSuitGalleryModalContent() {
       renderSuitGalleryModalContent();
     });
   });
+
+  const shareSuitBtn = document.getElementById("shareSuitBtn");
+
+if (shareSuitBtn) {
+  shareSuitBtn.addEventListener("click", async () => {
+    const url = new URL(window.location.href);
+
+    // Remove other shared-content parameters.
+    url.searchParams.delete("item");
+    url.searchParams.delete("scorer");
+    url.searchParams.set("suit", String(suit.suit_id));
+    url.searchParams.set(
+      "server",
+      state.suitGallery.server || wardrobeServerId()
+    );
+
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      shareSuitBtn.textContent = "✓ Copied!";
+    } catch (error) {
+      console.error("Share link copy failed:", error);
+      prompt("Copy your suit link:", url.toString());
+    }
+  });
+}
 }
 
 function suitGalleryNextImage() {
@@ -3426,12 +3526,11 @@ async function loadSuitGallery() {
   const serverId = wardrobeServerId();
 
   try {
-    
-const [rows, suitDat, hiddenItemIds] = await Promise.all([
-  fetchCSV(SUIT_GALLERY_DATA.sheet),
-  loadSuitGalleryDat(),
-  getSuitGalleryHiddenItemIds(serverId)
-]);
+    const [rows, suitDat, hiddenItemIds] = await Promise.all([
+      fetchCSV(SUIT_GALLERY_DATA.sheet),
+      loadSuitGalleryDat(),
+      getSuitGalleryHiddenItemIds(serverId)
+    ]);
 
     if (requestToken !== loadSuitGallery.requestToken) return;
 
@@ -3441,42 +3540,45 @@ const [rows, suitDat, hiddenItemIds] = await Promise.all([
       throw new Error(`Suit data for server "${serverId}" is not available in suit_gallery.dat.`);
     }
 
-    const imageByName = new Map();
+    const imageById = new Map();
+
     rows.forEach(row => {
-      const name = val(row, "name", "suit name", "suit");
-      const key = normalizeSuitGalleryName(name);
-      if (!key || imageByName.has(key)) return;
+      const id = String(
+        val(row, "suit thumbnail", "thumbnail", "thumbnail code") ?? ""
+      ).trim();
 
-      imageByName.set(key, {
-  thumbnailCode: val(row, "suit thumbnail", "thumbnail", "thumbnail code"),
-  filenameCode: val(row, "filename", "file", "full suit image", "image filename"),
+      if (!id || imageById.has(id)) return;
 
-  isHiddenln: val(row, "isHiddenln"),
-  isHiddencn: val(row, "isHiddencn"),
-  isHiddenjp: val(row, "isHiddenjp"),
-  isHiddentw: val(row, "isHiddentw"),
-  isHiddenvn: val(row, "isHiddenvn")
-});
+      imageById.set(id, {
+        filenameCode: val(
+          row,
+          "filename",
+          "file",
+          "full suit image",
+          "image filename"
+        ),
+      });
     });
 
-    const suits = serverData.suits
-      .filter(source =>
-  !suitGalleryHasHiddenClothes(source, hiddenItemIds)
-)
+    const suits = [...serverData.suits]
+      .reverse()
+      .filter(source => !suitGalleryHasHiddenClothes(source, hiddenItemIds))
       .map(source => {
-        const imageInfo = imageByName.get(normalizeSuitGalleryName(source.name)) || {};
+        const suitId = String(source.suit_id || "").trim();
+        const imageInfo = imageById.get(suitId) || {};
+
         return {
-          suit_id: source.suit_id,
-          name: source.name || "Unknown Suit",
-          item_ids: source.item_ids || [],
-          item_sources: source.item_sources || {},
-          variants: source.variants || [],
-          achievement: source.achievement || {},
-          thumbnailCode: imageInfo.thumbnailCode || "",
-          filenameCode: imageInfo.filenameCode || ""
-        };
-      })
-      .sort((a, b) => (Number(b.suit_id) || 0) - (Number(a.suit_id) || 0));
+  suit_id: source.suit_id,
+  name: source.name || "Unknown Suit",
+  item_ids: source.item_ids || [],
+  item_sources: source.item_sources || {},
+  variants: source.variants || [],
+  achievement: source.achievement || {},
+  thumbnailCode: suitId,
+  filenameCode: imageInfo.filenameCode || "",
+  category: String(source.achievement?.genre ?? "")
+};
+      });
 
     state.suitGallery.suits = suits;
     state.suitGallery.filtered = suits.slice();
@@ -3486,11 +3588,14 @@ const [rows, suitDat, hiddenItemIds] = await Promise.all([
     renderSuitGallery();
   } catch (e) {
     if (requestToken !== loadSuitGallery.requestToken) return;
+
     console.error("Suit gallery load error:", e);
     state.suitGallery.suits = [];
     state.suitGallery.filtered = [];
     state.suitGallery.loaded = false;
+
     const container = document.getElementById("suitGalleryResults");
+
     if (container) {
       container.innerHTML =
         `<div class="loading">Could not load Suit Gallery data. ${esc(e.message || "")}</div>`;
@@ -3499,11 +3604,22 @@ const [rows, suitDat, hiddenItemIds] = await Promise.all([
 }
 
 function filterSuitGallery() {
-  const q = (document.getElementById('suitGallerySearch').value || '').toLowerCase().trim();
+  const q = (document.getElementById('suitGallerySearch').value || '')
+    .toLowerCase()
+    .trim();
+
+  const category = document.getElementById('suitGalleryCategory').value;
+
   state.suitGallery.page = 1;
 
   state.suitGallery.filtered = state.suitGallery.suits.filter(s => {
-    return !q || String(s.name || "").toLowerCase().includes(q);
+    const matchesSearch =
+      !q || String(s.name || '').toLowerCase().includes(q);
+
+    const matchesCategory =
+      !category || String(s.category || '').trim() === category;
+
+    return matchesSearch && matchesCategory;
   });
 
   renderSuitGallery();
@@ -3511,10 +3627,16 @@ function filterSuitGallery() {
 
 function renderSuitGallery() {
   const total = state.suitGallery.filtered.length;
+  const allTotal = state.suitGallery.suits.length;
   const perPage = state.suitGallery.perPage;
   const pages = Math.max(1, Math.ceil(total / perPage));
 
   state.suitGallery.page = Math.min(state.suitGallery.page, pages);
+
+  const counter = document.getElementById('suitGalleryCounter');
+  if (counter) {
+    counter.textContent = `Showing ${total} of ${allTotal} suits`;
+  }
 
   const start = (state.suitGallery.page - 1) * perPage;
   const pageSuits = state.suitGallery.filtered.slice(start, start + perPage);
@@ -3555,7 +3677,9 @@ function renderSuitGallery() {
   container.querySelectorAll('[data-open-suit]').forEach(el => {
     el.addEventListener('click', () => {
       const suitId = el.getAttribute('data-open-suit');
-      const suit = state.suitGallery.suits.find(s => String(s.suit_id) === String(suitId));
+      const suit = state.suitGallery.suits.find(
+        s => String(s.suit_id) === String(suitId)
+      );
       if (!suit) return;
       openSuitFromGallery(suit);
     });
@@ -3927,15 +4051,93 @@ document.addEventListener("selectstart", event => {
   if (eventTargetsImage(event)) event.preventDefault();
 });
 
-async function boot(){
+
+async function boot() {
+  const params = new URLSearchParams(window.location.search);
+  const sharedServer = params.get("server");
+  const sharedSuitId = params.get("suit");
+  const sharedScorerConfig = params.get("scorer");
+
+  if (
+    sharedServer &&
+    (window.LN_SERVERS || []).some(server => server.id === sharedServer)
+  ) {
+    try {
+      localStorage.setItem("lnos.server", JSON.stringify(sharedServer));
+    } catch (e) {
+      console.warn("Could not save shared server:", e);
+    }
+  }
+
   updateOwnedUI();
+
+  if (sharedSuitId) {
+  setView("suitgallery", true);
+
+    const container = document.getElementById("suitGalleryResults");
+
+    if (container) {
+      container.innerHTML =
+        '<div class="loading">Loading shared suit…</div>';
+    }
+  } else if (sharedScorerConfig) {
+  setView("scorer");
+} else {
   state.view = "cards";
+}
 
-  await Promise.allSettled([loadServerNames(),loadItems(),loadBreakdowns(),loadThemes(),loadMusic(),loadTaskSuits()]);
+  const serverNamesPromise = loadServerNames();
+  const itemsPromise = loadItems();
+  const breakdownsPromise = loadBreakdowns();
+  const themesPromise = loadThemes();
+  const musicPromise = loadMusic();
+  const taskSuitsPromise = loadTaskSuits();
+
+  if (sharedSuitId) {
+    await Promise.allSettled([
+      itemsPromise,
+      loadSuitGallery()
+    ]);
+
+    updateOwnedUI();
+
+    const suit = state.suitGallery.suits.find(
+      s => String(s.suit_id) === String(sharedSuitId)
+    );
+
+    if (suit) {
+      openSuitFromGallery(suit);
+    } else {
+      console.warn("Shared suit not found:", sharedSuitId);
+    }
+
+    Promise.allSettled([
+      serverNamesPromise,
+      breakdownsPromise,
+      themesPromise,
+      musicPromise,
+      taskSuitsPromise
+    ]);
+
+    return;
+  }
+
+  await Promise.allSettled([
+    serverNamesPromise,
+    itemsPromise,
+    breakdownsPromise,
+    themesPromise,
+    musicPromise,
+    taskSuitsPromise
+  ]);
+
   updateOwnedUI();
 
-  if(state.view === "closet") renderCloset();
+  if (state.view === "closet") {
+    renderCloset();
+  }
 }
+
 boot();
 </script>
 <script  type="text/javascript" src="./js/api.js"></script>
@@ -4386,8 +4588,20 @@ if (typeof module !== 'undefined') module.exports = Engine;
   var db, source = 'built', hasData = true;
   var owned = null, ownedRaw = [];
   var stageType = store('stageType') || 'Maiden';
+
+var sharedScorerConfig =
+  new URLSearchParams(window.location.search).get('scorer');
+
+if (sharedScorerConfig) {
+  sharedCustomStage = decodeCustomStage(sharedScorerConfig);
+
+  if (sharedCustomStage) {
+    stageType = 'Custom';
+  }
+}
   var stageCode = store('stageCode') || 'MV1C1S1';
   var customStage = store('custom') || { w: [0, 20, 0, 20, 0, 20, 0, 20, 0, 20], tag: [0, 0], tw: [0, 0] };
+  var sharedCustomStage = null;
   var optimize = store('optimize'); if (optimize === null) optimize = true;
   var overrides = {};
   var openSlot = null;
@@ -4584,7 +4798,7 @@ if (typeof module !== 'undefined') module.exports = Engine;
     bindStageFields();
   }
   function renderCustom() {
-    var cs = customStage, h = '<div class="small muted">' + esc(t('custom')) + '</div><div class="custom-grid">';
+    var cs = sharedCustomStage || customStage, h = '<div class="small muted">' + esc(t('custom')) + '</div><div class="custom-grid">'; 
     for (var p = 0; p < 5; p++) {
       var a = 2 * p, b = a + 1, side = cs.w[b] > 0 && !(cs.w[a] > 0) ? b : a, val = cs.w[side] || 0;
       h += '<div class="custom-pair"><div class="seg" role="group">' +
@@ -4599,18 +4813,85 @@ if (typeof module !== 'undefined') module.exports = Engine;
       '<label class="f"><span>' + esc(t('bonus')) + '</span><input type="number" id="ctw1" min="0" value="' + (cs.tw[0] || 0) + '"></label></div>' +
       '<div class="row">' + sel('ct2', t('tag2'), tagOpts(cs.tag[1])) +
       '<label class="f"><span>' + esc(t('bonus')) + '</span><input type="number" id="ctw2" min="0" value="' + (cs.tw[1] || 0) + '"></label></div>';
+      h += '<div style="margin-top:12px;">' +
+  '<button type="button" class="btn" id="shareCustomStageBtn">' +
+  '↗ Share Custom Level</button></div>';
     return h;
   }
   function readCustom() {
-    var w = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-    for (var p = 0; p < 5; p++) {
-      var on = $('stageFields').querySelector('[data-pair="' + p + '"][aria-pressed="true"]');
-      w[+on.getAttribute('data-side')] = Math.max(0, parseFloat($('cw' + p).value) || 0);
+  var w = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+  for (var p = 0; p < 5; p++) {
+    var on = $('stageFields').querySelector(
+      '[data-pair="' + p + '"][aria-pressed="true"]'
+    );
+
+    if (on) {
+      w[+on.getAttribute('data-side')] =
+        Math.max(0, parseFloat($('cw' + p).value) || 0);
     }
-    customStage = { w: w, tag: [+$('ct1').value || 0, +$('ct2').value || 0], tw: [+$('ctw1').value || 0, +$('ctw2').value || 0] };
+  }
+
+  var updated = {
+    w: w,
+    tag: [+$('ct1').value || 0, +$('ct2').value || 0],
+    tw: [+$('ctw1').value || 0, +$('ctw2').value || 0]
+  };
+
+  if (sharedCustomStage) {
+    sharedCustomStage = updated;
+  } else {
+    customStage = updated;
     store('custom', customStage);
   }
+}
+
+function encodeCustomStage() {
+  readCustom();
+
+  const data = {
+    w: customStage.w,
+    tag: customStage.tag,
+    tw: customStage.tw
+  };
+
+  return btoa(
+    encodeURIComponent(JSON.stringify(data))
+  );
+}
+
+function decodeCustomStage(encoded) {
+  try {
+    var data = JSON.parse(
+      decodeURIComponent(atob(encoded))
+    );
+
+    if (
+      !data ||
+      !Array.isArray(data.w) || data.w.length !== 10 ||
+      !Array.isArray(data.tag) || data.tag.length !== 2 ||
+      !Array.isArray(data.tw) || data.tw.length !== 2
+    ) {
+      return null;
+    }
+
+    return {
+      w: data.w.map(v => Math.max(0, Number(v) || 0)),
+      tag: data.tag.map(v => Math.max(0, Number(v) || 0)),
+      tw: data.tw.map(v => Math.max(0, Number(v) || 0))
+    };
+  } catch (e) {
+    console.warn('Invalid shared custom stage:', e);
+    return null;
+  }
+}
+
   function bindStageFields() {
+    var shareBtn = $('shareCustomStageBtn');
+
+if (shareBtn) {
+  shareBtn.addEventListener('click', shareCustomStage);
+}
     var box = $('stageFields');
     box.querySelectorAll('select').forEach(function (s) {
       s.addEventListener('change', function () {
@@ -4632,7 +4913,19 @@ if (typeof module !== 'undefined') module.exports = Engine;
     box.querySelectorAll('input').forEach(function (i) { i.addEventListener('input', function () { readCustom(); compute(); }); });
   }
   function currentStage() {
-    if (stageType === 'Custom') return { code: 'CUSTOM', type: 'Custom', name: t('types').Custom, w: customStage.w, tag: customStage.tag, tw: customStage.tw, sk: [0, 0, 0, 0] };
+    if (stageType === 'Custom') {
+  var cs = sharedCustomStage || customStage;
+
+  return {
+    code: 'CUSTOM',
+    type: 'Custom',
+    name: t('types').Custom,
+    w: cs.w,
+    tag: cs.tag,
+    tw: cs.tw,
+    sk: [0, 0, 0, 0]
+  };
+}
     return db.stageByCode[stageCode] || null;
   }
   function renderStageInfo(st) {
@@ -4661,13 +4954,50 @@ if (typeof module !== 'undefined') module.exports = Engine;
   function compute() {
     var st = currentStage();
     lastStage = st;
-    store('stageType', stageType); if (stageType !== 'Custom') store('stageCode', stageCode);
+    if (!sharedCustomStage) store('stageType', stageType); if (stageType !== 'Custom') store('stageCode', stageCode);
     renderStageInfo(st);
     if (!st) { $('result').innerHTML = '<div class="empty">' + esc(t('emptyRes')) + '</div>'; return; }
     lastRanked = E.rankAll(db, st, owned);
     lastOutfit = E.buildOutfit(db, lastRanked, { optimize: optimize, overrides: overrides });
     renderResult();
   }
+
+  function shareCustomStage() {
+  readCustom();
+
+  var cs = sharedCustomStage || customStage;
+
+  var encoded = btoa(
+    encodeURIComponent(JSON.stringify({
+      w: cs.w,
+      tag: cs.tag,
+      tw: cs.tw
+    }))
+  );
+
+  var url = new URL(window.location.href);
+
+  url.searchParams.delete('suit');
+  url.searchParams.delete('item');
+  url.searchParams.set('server', wardrobeServerId());
+  url.searchParams.set('scorer', encoded);
+
+  var btn = $('shareCustomStageBtn');
+
+  navigator.clipboard.writeText(url.toString())
+    .then(function () {
+      if (!btn) return;
+
+      btn.textContent = '✓ Copied!';
+      setTimeout(function () {
+        btn.textContent = '↗ Share Custom Level';
+      }, 2000);
+    })
+    .catch(function () {
+      prompt('Copy your Custom Level link:', url.toString());
+    });
+}
+
   function stageLabel(st) {
     if (st.type === 'Custom') return t('types').Custom;
     return st.name || t('types')[st.type] || '';
