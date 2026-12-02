@@ -822,7 +822,6 @@ body.dark .btn.danger{color:#ff9d8d}
     object-fit: contain;
   }
 
-  /* Checklist header */
   .suit-gallery-checklist-head {
     display: flex;
     flex-wrap: wrap;
@@ -837,7 +836,6 @@ body.dark .btn.danger{color:#ff9d8d}
     box-sizing: border-box;
   }
 
-  /* Item rows */
   .suit-gallery-item-row {
     display: grid;
     grid-template-columns: 52px minmax(0, 1fr);
@@ -912,7 +910,7 @@ body.dark .btn.danger{color:#ff9d8d}
       <div class="eyebrow">Love Nikki • Fan-made database</div>
       <h2>Your wardrobe, organized.</h2>
     </div>
-    <a href="board.html">Community Board</a> · <a href="games.html">Stylist Encyclopedia Games</a>
+    <a href="board.html">Tap here for Community Board</a> · <a href="games.html">Tap here for Stylist Encyclopedia Games</a>
     <div class="app-announcement">
 
   <div class="app-announcement-text">
@@ -1834,10 +1832,9 @@ function toggleOwned(item){
   renderItems();
   renderCloset();
 }
-/* ---- Backup reminder ---- */
 const BACKUP_KEYS = { changes: "lnos.changesSinceBackup", snooze: "lnos.backupSnoozeAt", last: "lnos.lastBackup" };
-const BACKUP_THRESHOLD = 20;   // changes before the first reminder
-const BACKUP_REPEAT = 40;      // extra changes before re-asking after "Later"
+const BACKUP_THRESHOLD = 20;  
+const BACKUP_REPEAT = 40;
 function backupGet(key) { try { return Number(localStorage.getItem(key)) || 0; } catch (e) { return 0; } }
 function backupSet(key, v) { try { localStorage.setItem(key, String(v)); } catch (e) {} }
 
@@ -3679,7 +3676,6 @@ function applySuitGalleryFilters(keepPage) {
   });
 
   if (sort === 'closest') {
-    // Unfinished suits first, fewest missing pieces on top; ties go to the one with more owned.
     list = list
       .filter(s => { const p = progOf(s); return p.total && p.owned < p.total; })
       .sort((a, b) => {
@@ -3724,7 +3720,7 @@ function suitProgress(suit) {
   const missing = [];
   (suit.item_ids || []).forEach(rawId => {
     const item = index.get(String(rawId));
-    if (!item) return; // not in current wardrobe data
+    if (!item) return;
     const key = String(item.internal_id || item.id);
     if (seen.has(key)) return;
     seen.add(key);
@@ -4686,11 +4682,6 @@ if (typeof module !== 'undefined') module.exports = Engine;
 
   var useAll = false;
   var wardUnresolved = 0;
-  /* Resolve every stored id to the canonical internal_id of a real item.
-     The previous version UNIONed the display id ("hair1", "accessory484")
-     into the same Set as the numeric internal_id.  Each of those aliases is
-     a separate Set entry, so the Scorer's "owned.size" counted identifiers
-     instead of items and drifted above My Wardrobe, which counts items. */
   function siteOwnedIds() {
     var raw = [];
     try { raw = JSON.parse(localStorage.getItem('lnOwned:' + server) || '[]'); } catch (e) { raw = []; }
@@ -5030,11 +5021,9 @@ function bindStageFields() {
     var lnk = ev.target.closest('.item-name-link');
     if (lnk) {
       var key = lnk.getAttribute('data-open');
-      // Prefer the full wardrobe item (matching by canonical internal_id / scorer_id)
       var wardrobeItem = typeof state !== 'undefined' && state.items
         ? state.items.find(function(i){ return String(i.internal_id || i.scorer_id || i.id) === String(key); })
         : null;
-      // Fallback to the scorer's own item if no wardrobe match exists
       var scorerItem = db.clothes.find(function(c){return String(c.id)===String(key);});
       var item = wardrobeItem || scorerItem;
       if (item) openItem(item);
