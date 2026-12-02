@@ -1,0 +1,1368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4a7c6">
+<title>Love Nikki • Stylist Encyclopedia Games</title>
+<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/V1si0n-LNpr3D1cf0r/stylist-encyclopedia/main/11thpfp.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
+*,*::before,*::after{box-sizing:border-box}
+:root{--bg:#fff8fb;--bg2:#f9edf4;--panel:#fff;--ink:#493d45;--muted:#887681;--accent:#df77a6;--accent2:#a77bd6;--line:#efd8e3;--good:#3f9a5c;--warn:#d9a441;--bad:#c9546a}
+body.dark{--bg:#171114;--bg2:#221820;--panel:#241a20;--ink:#f3e7e2;--muted:#b7a09a;--accent:#e79a76;--accent2:#f3c39b;--line:#43303a}
+body{margin:0;min-height:100vh;font-family:'Outfit',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding:0 0 env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;margin:0 0 .4em;letter-spacing:-.01em}
+a{color:var(--accent);text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{max-width:900px;margin:0 auto;padding:18px 14px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}
+.btn:hover{border-color:var(--accent)}.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:linear-gradient(120deg,var(--accent),var(--accent2));border-color:transparent;color:#fff}
+.tabs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:thin}.tabs .btn{flex:none}
+@media(min-width:900px){.tabs{flex-wrap:wrap;overflow:visible}}
+.tabs .btn[aria-pressed=true]{background:var(--accent);color:#fff;border-color:transparent}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.muted{color:var(--muted)}.center{text-align:center}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+[hidden]{display:none!important}
+.game{display:none}.game.on{display:block}
+#status{padding:30px;text-align:center}
+#swStage{position:relative;height:min(62vh,440px);max-width:320px;margin:10px auto}
+.swcard{position:absolute;inset:0;border-radius:20px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.12);display:flex;flex-direction:column;touch-action:none;user-select:none;overflow:hidden}
+.swcard img{flex:1;min-height:0;object-fit:contain;padding:10px;pointer-events:none}
+.swcard .cap{padding:10px 14px;border-top:1px solid var(--line)}
+.swcard .stamp{position:absolute;top:14px;padding:4px 12px;border:3px solid;border-radius:10px;font-weight:800;opacity:0;transform:rotate(-10deg)}
+.stamp.l{left:14px;color:var(--bad)}.stamp.r{right:14px;color:var(--good);transform:rotate(10deg)}
+.bar{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.dna .line{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:.85rem}.dna .line b{width:120px;flex:none}.dna .line .bar{flex:1}
+.likes{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}.likes img{width:54px;height:54px;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}
+#ndHint{width:min(280px,80vw);aspect-ratio:1;margin:0 auto 12px;border-radius:16px;border:1px solid var(--line);background-color:var(--bg2);background-repeat:no-repeat}
+#ndHint.animate{transition:background-size .5s,background-position .5s}
+#ndGuessRow{display:flex;gap:8px;max-width:420px;margin:0 auto 12px}
+#ndIn{flex:1;min-width:0;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
+.ndrow{display:grid;grid-template-columns:2.2fr 1.3fr 1fr 1fr;gap:4px;margin:4px 0;font-size:.78rem;font-weight:700}
+.ndrow>div{padding:8px 6px;border-radius:8px;text-align:center;background:var(--bg2);overflow-wrap:anywhere}
+.ndrow .ok{background:var(--good);color:#fff}.ndrow .no{background:var(--bad);color:#fff}
+.ndhead{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+#mmGrid{display:grid;gap:8px;max-width:520px;margin:12px auto}
+.mm{aspect-ratio:1;perspective:600px;cursor:pointer;border:0;background:none;padding:0}
+.mm>div{position:relative;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}
+.mm.f>div{transform:rotateY(180deg)}
+.mm .a,.mm .b{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;display:grid;place-items:center;border:1px solid var(--line)}
+.mm .a{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:1.4rem}
+.mm .b{background:var(--panel);transform:rotateY(180deg)}.mm .b img{width:80%;height:80%;object-fit:contain}
+.mm.done .b{background:color-mix(in srgb,var(--good) 20%,var(--panel));border-color:var(--good)}
+.big{width:140px;height:140px;margin:6px auto;object-fit:contain;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:10px}
+.opts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.opt{min-width:84px;min-height:84px;padding:6px;border:2px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;display:grid;place-items:center;gap:2px}
+.opt img{width:64px;height:64px;object-fit:contain}.opt.sel{border-color:var(--accent);transform:scale(1.06)}
+.opt.good,.btn.good{background:var(--good);color:#fff;border-color:var(--good)}.opt.bad,.btn.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.slot{display:inline-flex;gap:3px;align-items:center;margin:3px 6px;font-weight:800;letter-spacing:.1em}
+.slot span{display:inline-grid;place-items:center;width:22px;height:26px;border-radius:6px;background:var(--bg2);border:1px solid var(--line);font-size:.8rem}
+.slot.found span{background:var(--good);color:#fff;border-color:var(--good)}.slot img{width:26px;height:26px;object-fit:contain}
+#wdWheel{position:relative;width:230px;height:230px;margin:10px auto;border-radius:50%;background:var(--bg2);border:1px solid var(--line)}
+#wdWheel button{position:absolute;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:800 1.2rem 'Outfit',sans-serif;cursor:pointer}
+#wdWheel button.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sltile,.sl0{aspect-ratio:1;border:0;border-radius:6px;background-color:var(--panel);cursor:pointer;padding:0}
+#slGrid{display:grid;gap:3px;width:min(340px,88vw);margin:10px auto}
+#ctArea{position:relative;width:min(380px,92vw);height:420px;margin:10px auto;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--bg2);touch-action:none}
+.ctit{position:absolute;width:42px;height:42px;margin-left:-21px;object-fit:contain;pointer-events:none}
+#ctBasket{position:absolute;bottom:4px;font-size:2.3rem;transform:translateX(-50%);pointer-events:none}
+.hgw{font-size:1.5rem;font-weight:800;letter-spacing:.14em;margin:10px 0;overflow-wrap:anywhere}
+#m3Wrap{position:relative;max-width:440px;margin:10px auto}#m3Wrap #m3Grid{margin:0}
+#m3Over{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;border-radius:14px;background:color-mix(in srgb,var(--panel) 90%,transparent);font-size:1.4rem;font-weight:800}
+#m3Grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:440px;margin:10px auto;touch-action:none;user-select:none}
+.m3{aspect-ratio:1;border:2px solid transparent;border-radius:12px;display:grid;place-items:center;padding:0;cursor:pointer;font-size:clamp(1.1rem,5.5vw,1.9rem);transition:transform .12s}
+.m3 img{width:82%;height:82%;object-fit:contain;pointer-events:none}
+#m3Info img{display:inline-block;width:1.4em;height:1.4em;object-fit:contain;vertical-align:-.3em}
+.m3{position:relative}.m3.pw{box-shadow:inset 0 0 0 2px var(--accent),0 0 10px var(--accent2)}.pb{position:absolute;right:3px;bottom:0;font-size:.62em;font-style:normal;font-weight:800;color:var(--ink)}
+.m3.sel{border-color:var(--accent);transform:scale(1.1)}.m3.pop{animation:pop .22s forwards}
+@keyframes pop{to{transform:scale(0);opacity:0}}
+#mjScroll{overflow-x:auto;padding-bottom:6px}
+#mjBoard{position:relative;margin:0 auto}
+#sudWrap{overflow-x:auto;padding:4px 0 10px}
+#sudBoard{display:grid;gap:3px;margin:10px auto}
+#sudSizes .btn[aria-pressed=true]{background:var(--accent);color:#fff;border-color:transparent}
+.sud-cell{aspect-ratio:1;min-width:0;padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer;position:relative}
+.sud-cell.bl{border-left:2px solid var(--accent)}.sud-cell.bt{border-top:2px solid var(--accent)}
+.sud-cell.br{border-right:2px solid var(--accent)}.sud-cell.bb{border-bottom:2px solid var(--accent)}
+.sud-cell.fixed{background:var(--bg2);font-weight:800}
+.sud-cell.sel{outline:2px solid var(--accent);z-index:1}
+.sud-cell img{width:90%;height:90%;object-fit:contain}
+.sud-cell .attr-fallback{font-size:clamp(.48rem,1.5vw,.68rem);font-weight:800;line-height:1.05;overflow-wrap:anywhere}
+#sudPalette{display:grid;gap:6px;max-width:440px;margin:12px auto}
+.sud-choice{min-height:54px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);display:grid;place-items:center;padding:4px;cursor:pointer}
+.sud-choice img{width:32px;height:32px;object-fit:contain}
+.sud-choice span{font-size:.65rem;font-weight:800;line-height:1.1}
+#glBoard{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));gap:4px;width:min(88vw,390px);aspect-ratio:1;margin:12px auto;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);position:relative}
+.gl-piece{position:relative;min-width:0;min-height:0;border:2px solid var(--line);border-radius:10px;background:var(--panel);display:grid;place-items:center;padding:3px;cursor:pointer;overflow:hidden}
+.gl-ico{position:absolute;inset:4px;display:flex;pointer-events:none}.gl-piece.vertical .gl-ico{flex-direction:column}
+.gl-ico i{flex:1;min-width:0;min-height:0;background:center/contain no-repeat}
+#glBoard{touch-action:none;user-select:none;-webkit-user-select:none}
+.gl-piece.sel{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.gl-piece.target{background:color-mix(in srgb,var(--accent) 15%,var(--panel));border-color:var(--accent)}
+.gl-controls{display:grid;grid-template-columns:repeat(3,44px);gap:5px;justify-content:center;margin:10px auto}
+.gl-controls .btn{padding:6px;min-height:38px}
+.tile{position:absolute;border-radius:6px;background:var(--panel);border:1px solid var(--line);box-shadow:2px 3px 0 color-mix(in srgb,var(--muted) 55%,transparent);display:grid;place-items:center;padding:0;cursor:pointer}
+.tile img{width:92%;height:92%;object-fit:contain;pointer-events:none}
+.tile.blocked{filter:brightness(.78) saturate(.7);cursor:default}
+body.dark .tile.blocked{filter:brightness(.55)}
+.tile.sel{outline:3px solid var(--accent);z-index:99!important}
+.tile.hint{outline:3px solid var(--warn);animation:pulse .6s 3}
+@keyframes pulse{50%{transform:scale(1.08)}}
+#tabs .btn[data-g="swipe"] {display: none !important;}
+#g-swipe {display: none !important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="index.html">← Back to Stylist Encyclopedia</a><button class="btn" id="darkBtn" title="Dark mode">☾</button></div>
+  <h1>Stylist Encyclopedia Games</h1>
+  <p class="muted">Little fan-made games using the suits and icons from the game.</p>
+  <div class="tabs" id="tabs"></div>
+  <div id="status" class="panel muted">Loading data… Please wait!</div>
+
+  <section class="game" id="g-swipe">
+    <div class="panel center">
+      <h2>Suit Swipe</h2>
+      <p class="muted">♥ love it, ✕ skip it. After 50 swipes you get your result. Drag the card, tap the buttons, or use ← →.</p>
+      <div class="bar"><i id="swBar" style="width:0"></i></div>
+      <div id="swCount" class="muted" style="font-size:.8rem;margin-top:4px"></div>
+      <div id="swStage"></div>
+      <div class="row" id="swBtns"><button class="btn" id="swNo">✕ Skip</button><button class="btn primary" id="swYes">♥ Love</button></div>
+    </div>
+    <div class="panel center dna" id="swResult" hidden></div>
+  </section>
+
+  <section class="game" id="g-nikkidle">
+    <div class="panel center">
+      <h2>Nikkidle</h2>
+      <p class="muted">Guess the mystery suit in 6 tries. The picture zooms out with every miss. Clues: category, piece count and suit order.</p>
+      <div id="ndHint"></div>
+      <div id="ndGuessRow"><input id="ndIn" placeholder="Type a suit name…" autocomplete="off"><button class="btn primary" id="ndGo">Guess</button></div>
+      <div id="ndSug" class="row" style="max-width:440px;margin:-4px auto 10px"></div>
+      <div id="ndMsg" style="font-weight:700;margin-bottom:8px"></div>
+      <div class="ndrow ndhead"><div>Suit</div><div>Category</div><div>Pieces</div><div>Order</div></div>
+      <div id="ndRows"></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="ndDaily">Daily suit</button><button class="btn" id="ndRand">Random suit (unlimited)</button></div>
+    </div>
+  </section>
+
+  <section class="game" id="g-match">
+    <div class="panel center">
+      <h2>Flip &amp; Match</h2>
+      <div class="row"><button class="btn" data-n="12">Easy · 12</button><button class="btn" data-n="16">Medium · 16</button><button class="btn" data-n="20">Hard · 20</button></div>
+      <div id="mmInfo" class="muted" style="margin-top:10px">Pick a size to start.</div>
+      <div id="mmGrid"></div>
+    </div>
+  </section>
+
+  <section class="game" id="g-match3">
+    <div class="panel center">
+      <h2>Currency Crush</h2>
+      <p class="muted">Swap neighbouring pieces (tap two, or drag) to match 3+. Endless levels that get harder as you go.<br>✨ <b>Match 4</b> = line blaster (↔ ↕) · <b>L or T shape</b> = bomb (✸) · <b>Match 5</b> = rainbow 🌈 (swap it with any piece to clear that kind).</p>
+      <div id="m3Info" style="font-weight:700"></div>
+      <div id="m3Wrap"><div id="m3Grid"></div>
+        <div id="m3Over" hidden><div id="m3Msg"></div><div class="row"><button class="btn primary" id="m3Next" hidden>Next level →</button><button class="btn" id="m3Again" hidden>Try again</button></div></div></div>
+      <div id="m3Note" class="muted" style="min-height:1.4em"></div>
+      <div class="row"><button class="btn" id="m3Retry">Restart level</button></div>
+    </div>
+  </section>
+
+  <section class="game" id="g-sort"><div class="panel center"><h2>Wardrobe Sort</h2><p class="muted">What kind of item is this? 10 rounds.</p>
+    <img id="wsImg" class="big" alt=""><div id="wsBtns" class="row"></div><div id="wsMsg" style="font-weight:700;margin-top:10px"></div></div></section>
+
+  <section class="game" id="g-missing"><div class="panel center"><h2>Missing Piece</h2><p class="muted">One item is missing from this suit. Which one?</p>
+    <div id="mpSuit" style="font-weight:800;font-size:1.1rem"></div><div id="mpShown" class="opts"></div><div id="mpOpts" class="opts"></div><div id="mpMsg" style="font-weight:700"></div></div></section>
+
+  <section class="game" id="g-suitsort"><div class="panel center"><h2>Suit Item Sort</h2><p class="muted">Tap an item, then tap the suit it belongs to.</p>
+    <div id="ssBins" class="opts"></div><div id="ssTiles" class="opts"></div><div id="ssMsg" style="font-weight:700"></div><button class="btn" id="ssNew">New round</button></div></section>
+
+  <section class="game" id="g-words"><div class="panel center"><h2>Word Wheel</h2><p class="muted">Make words from the letters. Every answer is a word from an item name.</p>
+    <div id="wdSlots"></div><div id="wdCur" style="font-size:1.5rem;font-weight:800;letter-spacing:.15em;min-height:2.2rem"></div>
+    <div id="wdWheel"></div><div class="row"><button class="btn" id="wdClear">Clear</button><button class="btn" id="wdShuf">Shuffle</button><button class="btn primary" id="wdGo">Submit</button><button class="btn" id="wdNext">New round</button></div><div id="wdMsg" style="font-weight:700;margin-top:8px"></div></div></section>
+
+  <section class="game" id="g-shadow"><div class="panel center"><h2>Which Suit?</h2><p class="muted">Which suit does this item belong to? Match its colors and style. One wrong answer ends your streak.</p>
+    <img id="shImg" class="big" alt="" style="width:150px;height:150px"><div id="shOpts" class="row"></div><div id="shMsg" style="font-weight:700;margin-top:10px"></div></div></section>
+
+  <section class="game" id="g-duel"><div class="panel center"><h2>Suit Duel</h2><p id="duQ" style="font-weight:800"></p><div id="duOpts" class="opts"></div><div id="duMsg" style="font-weight:700"></div></div></section>
+
+  <section class="game" id="g-slide"><div class="panel center"><h2>Slide Puzzle</h2><p class="muted">Slide the pieces to rebuild the suit.</p>
+    <div class="row"><button class="btn" data-n="3">3×3</button><button class="btn" data-n="4">4×4</button><button class="btn primary" id="slNew">New suit</button></div><div id="slGrid"></div><div id="slMsg" style="font-weight:700"></div></div></section>
+
+  <section class="game" id="g-hang"><div class="panel center"><h2>Guess the Item</h2><p class="muted">Guess the item's name letter by letter. 6 misses and game over.</p>
+    <img id="hgImg" class="big" alt=""><div id="hgLives"></div><div id="hgWord" class="hgw"></div><div id="hgKeys" class="row"></div><div id="hgMsg" style="font-weight:700;margin-top:10px"></div></div></section>
+
+  <section class="game" id="g-catch"><div class="panel center"><h2>Item Catcher</h2><p class="muted">Steer the basket and catch only the target type. Wrong catch = lose a heart.</p>
+    <div id="ctHud" style="font-weight:800"></div><div id="ctArea"><div id="ctBasket">🧺</div></div><div id="ctMsg" style="font-weight:700;min-height:1.4em"></div><button class="btn primary" id="ctGo">Start</button></div></section>
+
+  <section class="game" id="g-gridlock">
+    <div class="panel center">
+      <h2>Wardrobe Gridlock</h2>
+      <p class="muted">Drag the item icons along their direction to clear a path for the highlighted item. Move it to the exit on the right!</p>
+      <div id="glInfo" class="muted" style="font-weight:700"></div>
+      <div id="glBoard" aria-label="Wardrobe Gridlock board"></div>
+      <div class="gl-controls">
+        <span></span><button class="btn" id="glUp" aria-label="Move up">↑</button><span></span>
+        <button class="btn" id="glLeft" aria-label="Move left">←</button><button class="btn" id="glDown" aria-label="Move down">↓</button><button class="btn" id="glRight" aria-label="Move right">→</button>
+      </div>
+      <p id="glMsg" class="muted" style="min-height:1.5em"></p>
+      <div class="row"><button class="btn" id="glNew">Restart puzzle</button><button class="btn primary" id="glNext" hidden>Next level</button></div>
+    </div>
+  </section>
+
+  <section class="game" id="g-sudoku">
+    <div class="panel center">
+      <h2>Attribute Sudoku</h2>
+      <div class="row" id="sudSizes"><button class="btn" data-n="4">4×4</button><button class="btn" data-n="6">6×6</button><button class="btn" data-n="8">8×8</button><button class="btn" data-n="9">9×9</button><button class="btn" data-n="10">10×10</button></div>
+      <p class="muted" id="sudDesc"></p>
+      <div id="sudInfo" class="muted" style="font-weight:700"></div>
+      <div id="sudWrap"><div id="sudBoard" aria-label="Attribute Sudoku grid"></div></div>
+      <div id="sudPalette" aria-label="Choose an attribute"></div>
+      <p id="sudMsg" class="muted" style="min-height:1.5em"></p>
+      <div class="row"><button class="btn" id="sudNew">New puzzle</button><button class="btn" id="sudHint">Hint</button><button class="btn primary" id="sudCheck">Check</button><button class="btn primary" id="sudNext" hidden>Next level</button></div>
+    </div>
+  </section>
+
+  <section class="game" id="g-mahjong">
+    <div class="panel center">
+      <h2>Mahjong</h2>
+      <p class="muted">Match two same icons that are free.</p>
+      <div class="row" style="margin-bottom:10px"><button class="btn primary" id="mjNew">New game</button><button class="btn" id="mjUndo">Undo</button><button class="btn" id="mjHint">Hint</button><button class="btn" id="mjShuf">Shuffle</button><button class="btn" id="mjZoomOut" aria-label="Zoom out">🔍−</button><button class="btn" id="mjZoomIn" aria-label="Zoom in">🔍+</button></div>
+      <div id="mjInfo" class="muted" style="margin-bottom:8px"></div>
+      <div id="mjScroll"><div id="mjBoard"></div></div>
+    </div>
+  </section>
+
+  <section class="game" id="g-memory">
+    <div class="panel center">
+      <h2>Suit Memory Grid</h2>
+      <p class="muted">Study the suits, then find every suit you saw. No repeats.</p>
+      <div class="row">
+        <button class="btn" data-level="6">Easy · 6</button>
+        <button class="btn" data-level="9">Medium · 9</button>
+        <button class="btn" data-level="12">Hard · 12</button>
+      </div>
+      <div id="memInfo" class="muted" style="margin-top:10px">Choose a difficulty.</div>
+      <div id="memStage" class="opts" style="margin-top:10px"></div>
+      <div id="memMsg" style="font-weight:700;min-height:1.5em"></div>
+    </div>
+  </section>
+
+  <section class="game" id="g-category">
+    <div class="panel center">
+      <h2>Category Collector</h2>
+      <p class="muted">Tap the category each suit belongs to.</p>
+      <div id="catSuit" class="opts"></div>
+      <div id="catOpts" class="opts"></div>
+      <div id="catMsg" style="font-weight:700;min-height:1.5em"></div>
+      <button class="btn" id="catNew">New round</button>
+    </div>
+  </section>
+</div>
+
+<script>
+if (localStorage.getItem("lnDark") === "1") document.body.classList.add("dark");
+document.getElementById("darkBtn").onclick = () => {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("lnDark", document.body.classList.contains("dark") ? "1" : "0");
+};
+
+const $ = id => document.getElementById(id);
+const THUMB = "https://raw.githubusercontent.com/V1si0n-LNpr3D1cf0r/mn-dump-st/main/";
+const ICON = "https://raw.githubusercontent.com/V1si0n-LNpr3D1cf0r/mn-dump-icons/main/";
+const DAT_URL = "./data/suit_gallery.dat";
+const CATS = {7:"Festivals",8:"Troupe",9:"Four Seasons",10:"Stars",11:"Apple",12:"Lilith",13:"Cloud",14:"Pigeon",15:"North",16:"Wasteland",17:"Ruin Island",18:"Happiness",19:"Story Suits",20:"Treasured Memories",21:"Wonder Museum",22:"Fossil Hall",23:"Star Hall",24:"Imperial Garden",25:"Wu Elegance",26:"Treasure",27:"Classic",28:"Luxury",29:"Fairy Tale",30:"Gallery",31:"Secret Hall",32:"Yue Charm",33:"Chronicles of Time"};
+const catName = c => CATS[c] || (c ? "Category " + c : "Other");
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let SUITS = [], ICONS = [], ITEMS = [];
+const IMAP = new Map();
+const fld = (r, ...names) => { for (const n of names) for (const k of Object.keys(r)) if (k.toLowerCase().replace(/[^a-z0-9]/g, "") === n) return r[k] == null ? "" : String(r[k]).trim(); return ""; };
+const TYPES = ["Hair", "Dress", "Coat", "Top", "Bottom", "Hosiery", "Shoes", "Accessory", "Makeup"];
+
+const ATTRIBUTES = [
+  { key: "gorgeous", label: "Gorgeous", short: "GOR" },
+  { key: "simple", label: "Simple", short: "SIM" },
+  { key: "elegant", label: "Elegant", short: "ELE" },
+  { key: "lively", label: "Lively", short: "LIV" },
+  { key: "mature", label: "Mature", short: "MAT" },
+  { key: "cute", label: "Cute", short: "CUTE" },
+  { key: "sexy", label: "Sexy", short: "SEXY" },
+  { key: "pure", label: "Pure", short: "PURE" },
+  { key: "warm", label: "Warm", short: "WARM" },
+  { key: "cool", label: "Cool", short: "COOL" }
+];
+const ATTRIBUTE_IMAGE_URLS = {
+  gorgeous: "https://raw.githubusercontent.com/V1si0n-LNpr3D1cf0r/mn-dump-tasksuits/main/Gorgeous.webp",
+  simple: "https://raw.githubusercontent.com/V1si0n-LNpr3D1cf0r/mn-dump-tasksuits/main/Simple.webp",
+  elegant: "https://raw.githubusercontent.com/V1si0n-LNpr3D1cf0r/mn-dump-tasksuits/main/Elegant.webp",
+  lively: "https://raw.githubusercontent.com/V1si0n-LNpr3D1cf0r/mn-dump-tasksuits/main/Lively.webp",
+  mature: "https://raw.githubusercontent.com/V1si0n-LNpr3D1cf0r/mn-dump-tasksuits/main/Mature.webp",
+  cute: "https://raw.githubusercontent.com/V1si0n-LNpr3D1cf0r/mn-dump-tasksuits/main/Cute.webp",
+  sexy: "https://raw.githubusercontent.com/V1si0n-LNpr3D1cf0r/mn-dump-tasksuits/main/Sexy.webp",
+  pure: "https://raw.githubusercontent.com/V1si0n-LNpr3D1cf0r/mn-dump-tasksuits/main/Pure.webp",
+  warm: "https://raw.githubusercontent.com/V1si0n-LNpr3D1cf0r/mn-dump-tasksuits/main/Warm.webp",
+  cool: "https://raw.githubusercontent.com/V1si0n-LNpr3D1cf0r/mn-dump-tasksuits/main/Cool.webp"
+};
+const typeOf = id => id.startsWith("18") ? "Accessory" : TYPES[+id[0] - 1] || "";
+
+async function loadDat(url = DAT_URL) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("Could not load " + url + " (HTTP " + r.status + ")");
+  const p = new Uint8Array(await r.arrayBuffer());
+  if (p[0] !== 0x53 || p[1] !== 0x45 || p[2] !== 0x31) throw new Error("Invalid suit data file.");
+  const key = new TextEncoder().encode("StylistEncyclopedia-Offline-v1");
+  const c = new Uint8Array(p.length - 3);
+  for (let i = 3; i < p.length; i++) c[i - 3] = p[i] ^ key[(i - 3) % key.length];
+  const txt = await new Response(new Blob([c]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  return JSON.parse(txt);
+}
+
+function legacyIcon(id) {
+  id = String(id || "").trim();
+  if (!id) return "";
+  if (id.startsWith("18")) return "accessory" + id[0] + id.slice(2);
+  const m = {1:"hair",2:"dress",3:"coat",4:"top",5:"bottom",6:"hosiery",7:"shoes",8:"accessory",9:"makeup"}[id[0]];
+  return m ? m + Number(id.slice(1)) : "";
+}
+const iconUrl = key => ICON + encodeURIComponent(key) + ".png";
+const loads = url => new Promise(res => { const i = new Image(); i.onload = () => res(true); i.onerror = () => res(false); i.src = url; });
+
+async function pickIcons(n) {
+  const out = [], pool = shuffle(ICONS);
+  for (let i = 0; i < pool.length && out.length < n; i += 12) {
+    const batch = pool.slice(i, i + 12);
+    const ok = await Promise.all(batch.map(k => loads(iconUrl(k))));
+    batch.forEach((k, j) => { if (ok[j] && out.length < n) out.push(k); });
+  }
+  return out;
+}
+
+const SW = { deck: [], i: 0, likes: [], skips: [] };
+function swipeStart() {
+  SW.deck = shuffle(SUITS).slice(0, 50); SW.i = 0; SW.likes = []; SW.skips = [];
+  $("swResult").hidden = true; $("swStage").style.display = ""; $("swBtns").style.display = "";
+  swCard();
+}
+function swCard() {
+  $("swBar").style.width = (SW.i / 50 * 100) + "%";
+  $("swCount").textContent = Math.min(SW.i + 1, 50) + " / 50";
+  const s = SW.deck[SW.i];
+  if (!s) return swFinish();
+  const st = $("swStage");
+  st.innerHTML = `<div class="swcard" id="swC"><div class="stamp l">SKIP</div><div class="stamp r">LOVE</div><img src="${THUMB + encodeURIComponent(s.id)}.png" alt="" onerror="this.style.opacity=.2"><div class="cap"><b>${esc(s.name)}</b><div class="muted" style="font-size:.8rem">${esc(catName(s.cat))} · ${s.items.length} pieces${s.srv !== "ln" ? " · " + s.srv.toUpperCase() + " only" : ""}</div></div></div>`;
+  const c = $("swC"); let x0 = null, dx = 0;
+  c.onpointerdown = e => { x0 = e.clientX; c.setPointerCapture(e.pointerId); };
+  c.onpointermove = e => {
+    if (x0 === null) return; dx = e.clientX - x0;
+    c.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
+    c.querySelector(".l").style.opacity = dx < 0 ? Math.min(1, -dx / 90) : 0;
+    c.querySelector(".r").style.opacity = dx > 0 ? Math.min(1, dx / 90) : 0;
+  };
+  c.onpointerup = () => { if (x0 === null) return; x0 = null; if (Math.abs(dx) > 90) swVote(dx > 0); else { c.style.transform = ""; c.querySelectorAll(".stamp").forEach(s => s.style.opacity = 0); } dx = 0; };
+}
+function swVote(like) {
+  const s = SW.deck[SW.i]; if (!s) return;
+  (like ? SW.likes : SW.skips).push(s); SW.i++; swCard();
+}
+function swFinish() {
+  $("swStage").style.display = "none"; $("swBtns").style.display = "none"; $("swCount").textContent = "Done!";
+  const seen = {}, liked = {};
+  SW.deck.forEach(s => seen[s.cat] = (seen[s.cat] || 0) + 1);
+  SW.likes.forEach(s => liked[s.cat] = (liked[s.cat] || 0) + 1);
+  const cats = Object.keys(seen).sort((a, b) => (liked[b] || 0) - (liked[a] || 0) || seen[b] - seen[a]);
+  const rate = SW.likes.length / SW.deck.length;
+  const top = cats[0], topN = liked[top] || 0;
+  const skipCat = Object.keys(seen).filter(c => seen[c] >= 2).sort((a, b) => ((liked[a] || 0) / seen[a]) - ((liked[b] || 0) / seen[b]))[0];
+  const title = rate < .2 ? "The Ruthless Critic" : rate < .45 ? "The Picky Stylist" : rate < .75 ? "The Balanced Collector" : "The Wardrobe Goblin";
+  const lines = [];
+  if (topN) lines.push(`You gave ${topN} of your ${SW.likes.length} hearts to <b>${esc(catName(top))}</b> suits. That's your type.`);
+  else lines.push("Not a single heart. Nothing in the whole closet was good enough for you.");
+  if (skipCat && skipCat !== top) lines.push(`Meanwhile you skipped ${seen[skipCat] - (liked[skipCat] || 0)} of ${seen[skipCat]} <b>${esc(catName(skipCat))}</b> suits. Ouch.`);
+  lines.push(`You loved ${Math.round(rate * 100)}% of everything you saw.`);
+  $("swResult").innerHTML = `<h2>${title}</h2><p class="muted">The Judgement</p><p>${lines.join("<br>")}</p>
+    <div class="dna" style="max-width:460px;margin:0 auto">${cats.slice(0, 6).map(c => `<div class="line"><b>${esc(catName(c))}</b><div class="bar"><i style="width:${Math.round((liked[c] || 0) / seen[c] * 100)}%"></i></div><span>${liked[c] || 0}/${seen[c]}</span></div>`).join("")}</div>
+    <h3 style="margin-top:14px">Your favorites</h3><div class="likes">${SW.likes.slice(0, 30).map(s => `<img src="${THUMB + encodeURIComponent(s.id)}.png" title="${esc(s.name)}" alt="">`).join("") || '<span class="muted">None!</span>'}</div>
+    <div class="row" style="margin-top:14px"><button class="btn primary" id="swAgain">Swipe again</button></div>`;
+  $("swResult").hidden = false; $("swAgain").onclick = swipeStart;
+}
+$("swYes").onclick = () => swVote(true);
+$("swNo").onclick = () => swVote(false);
+document.addEventListener("keydown", e => {
+  if (!$("g-swipe").classList.contains("on") || SW.i >= 50) return;
+  if (e.key === "ArrowRight") swVote(true); else if (e.key === "ArrowLeft") swVote(false);
+});
+
+const ND = { ans: null, guesses: [], daily: true, over: false, fx: 50, fy: 50 };
+const ZOOM = [550, 400, 350, 280, 190, 100];
+function seedRand(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h += 0x6D2B79F5; let t = Math.imul(h ^ h >>> 15, 1 | h); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const today = () => new Date().toISOString().slice(0, 10);
+let ndTok = 0;
+async function opaqueFocus(url, rnd) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+
+    img.onload = () => {
+      try {
+        const size = 160;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, size, size);
+
+        const data = ctx.getImageData(0, 0, size, size).data;
+        let minX = size, minY = size, maxX = -1, maxY = -1;
+
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            if (data[(y * size + x) * 4 + 3] > 24) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+
+        if (maxX < 0) return resolve({ x: 50, y: 50 });
+
+        const focusX = minX + (maxX - minX) * (0.3 + rnd() * 0.4);
+        const focusY = minY + (maxY - minY) * (0.3 + rnd() * 0.4);
+
+        resolve({
+          x: focusX / size * 100,
+          y: focusY / size * 100
+        });
+      } catch (error) {
+        resolve({ x: 50, y: 50 });
+      }
+    };
+
+    img.onerror = () => resolve({ x: 50, y: 50 });
+    img.src = url;
+  });
+}
+async function ndStart(daily) {
+  const tok = ++ndTok; ND.daily = daily; ND.guesses = []; ND.over = false;
+  $("ndMsg").textContent = "Picking a suit…"; $("ndRows").innerHTML = "";
+const hint = $("ndHint");
+hint.classList.remove("animate");
+hint.style.backgroundImage = "none";
+  const rnd = daily ? seedRand("nikkidle-" + today()) : Math.random;
+  const pool = SUITS.filter(x => x.srv === "ln"), src = pool.length ? pool : SUITS;
+  let a = null;
+  for (let t = 0; t < 15 && !a; t++) { const c = src[rnd() * src.length | 0]; if (await loads(THUMB + encodeURIComponent(c.id) + ".png")) a = c; }
+  if (tok !== ndTok) return;
+  ND.ans = a || src[0];
+
+const focus = await opaqueFocus(
+  THUMB + encodeURIComponent(ND.ans.id) + ".png",
+  rnd
+);
+
+ND.fx = focus.x;
+ND.fy = focus.y;
+  if (daily) { try { const sv = JSON.parse(localStorage.getItem("nikkidle:" + today()) || "null"); if (sv) ND.guesses = sv.map(id => SUITS.find(x => x.id === id)).filter(Boolean); } catch (e) {} }
+  ND.over = ND.guesses.some(g => g === ND.ans) || ND.guesses.length >= 6;
+  ndRender();
+}
+function ndRender() {
+  const n = ND.guesses.length, won = ND.guesses.includes(ND.ans), lost = !won && n >= 6, step = ND.over ? 5 : Math.min(n, 5);
+  const h = $("ndHint");
+  h.style.backgroundImage = `url("${THUMB + encodeURIComponent(ND.ans.id)}.png")`;
+  h.style.backgroundSize = ZOOM[ND.over ? 5 : step] + "%";
+  h.style.backgroundPosition = ND.over ? "center" : `${ND.fx}% ${ND.fy}%`;
+if (!h.classList.contains("animate")) {
+  void h.offsetWidth;
+  h.classList.add("animate");
+}
+  $("ndRows").innerHTML = ND.guesses.map(g => {
+    const cat = g.cat === ND.ans.cat, pc = g.items.length, ac = ND.ans.items.length, rel = g.order === ND.ans.order ? "" : (g.order < ND.ans.order ? "▲" : "▼");
+    return `<div class="ndrow"><div class="${g === ND.ans ? "ok" : ""}">${esc(g.name)}</div><div class="${cat ? "ok" : "no"}">${esc(catName(g.cat))}</div><div class="${pc === ac ? "ok" : "no"}">${pc}${pc === ac ? "" : pc < ac ? " ▲" : " ▼"}</div><div class="${rel ? "no" : "ok"}">${rel || "✓"}</div></div>`;
+  }).join("");
+  if (won) {
+  $("ndMsg").innerHTML = `🎉 You got it in ${n}! It was ${ND.ans.name}.` +
+    (!ND.daily ? ` <button class="btn primary" id="ndNext" style="margin-left:8px">Next round →</button>` : "");
+} else if (lost) {
+  $("ndMsg").innerHTML = `Out of guesses. It was ${ND.ans.name}.` +
+    (!ND.daily ? ` <button class="btn primary" id="ndNext" style="margin-left:8px">Next round →</button>` : "");
+} else {
+  $("ndMsg").textContent = `Guess ${n + 1} of 6`;
+}
+
+$("ndGuessRow").style.display = ND.over ? "none" : "flex";
+
+const nextBtn = $("ndNext");
+if (nextBtn) nextBtn.onclick = () => ndStart(false);
+}
+function ndMatches(q) {
+  q = q.trim().toLowerCase(); if (!q) return [];
+  const st = x => x.name.toLowerCase().startsWith(q) ? 0 : 1;
+  return SUITS.filter(x => !ND.guesses.includes(x) && x.name.toLowerCase().includes(q)).sort((x, y) => st(x) - st(y)).slice(0, 6);
+}
+function ndSuggest() {
+  const m = ndMatches($("ndIn").value);
+  $("ndSug").innerHTML = m.map(x => `<button class="btn" style="min-height:32px;padding:4px 10px;font-size:.78rem">${esc(x.name)}</button>`).join("");
+  $("ndSug").querySelectorAll("button").forEach((b, i) => b.onclick = () => ndGuess(m[i]));
+}
+function ndGuess(pick) {
+  if (ND.over) return;
+  const q = $("ndIn").value.trim().toLowerCase();
+  const s = pick || SUITS.find(x => x.name.toLowerCase() === q) || ndMatches(q)[0];
+  if (!s) { $("ndMsg").textContent = "No suit matches that. Try part of the name."; return; }
+  if (ND.guesses.includes(s)) { $("ndMsg").textContent = "Already guessed that one."; return; }
+  ND.guesses.push(s); $("ndIn").value = ""; $("ndSug").innerHTML = "";
+  ND.over = s === ND.ans || ND.guesses.length >= 6;
+  if (ND.daily) try { localStorage.setItem("nikkidle:" + today(), JSON.stringify(ND.guesses.map(g => g.id))); } catch (e) {}
+  ndRender();
+}
+$("ndIn").oninput = ndSuggest;
+$("ndGo").onclick = () => ndGuess();
+$("ndIn").onkeydown = e => { if (e.key === "Enter") ndGuess(); };
+$("ndDaily").onclick = () => ndStart(true);
+$("ndRand").onclick = () => ndStart(false);
+
+const MM = { open: [], lock: false, moves: 0, pairs: 0, total: 0, t0: 0, size: 0 };
+async function mmStart(n) {
+  $("mmInfo").textContent = "Loading icons…"; $("mmGrid").innerHTML = "";
+  const icons = await pickIcons(n / 2);
+  if (icons.length < n / 2) { $("mmInfo").textContent = "Couldn't load enough icons."; return; }
+  Object.assign(MM, { open: [], lock: false, moves: 0, pairs: 0, total: n / 2, t0: 0, size: n });
+  const cols = n === 12 ? 4 : n === 16 ? 4 : 5;
+  const g = $("mmGrid"); g.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+  g.innerHTML = shuffle([...icons, ...icons]).map(k => `<button class="mm" data-k="${esc(k)}"><div><span class="a">♥</span><span class="b"><img src="${iconUrl(k)}" alt=""></span></div></button>`).join("");
+  g.querySelectorAll(".mm").forEach(b => b.onclick = () => mmFlip(b));
+  mmInfo();
+}
+function mmInfo(extra) {
+  const best = localStorage.getItem("mmBest" + MM.size);
+  $("mmInfo").textContent = (extra || `Moves: ${MM.moves} · Pairs: ${MM.pairs}/${MM.total}`) + (best ? ` · Best: ${best} moves` : "");
+}
+function mmFlip(b) {
+  if (MM.lock || b.classList.contains("f") || b.classList.contains("done")) return;
+  if (!MM.t0) MM.t0 = Date.now();
+  b.classList.add("f"); MM.open.push(b);
+  if (MM.open.length < 2) return;
+  MM.moves++; const [a, c] = MM.open; MM.open = [];
+  if (a.dataset.k === c.dataset.k) {
+    a.classList.add("done"); c.classList.add("done"); MM.pairs++;
+    if (MM.pairs === MM.total) {
+      const best = Number(localStorage.getItem("mmBest" + MM.size)) || 1e9;
+      if (MM.moves < best) try { localStorage.setItem("mmBest" + MM.size, MM.moves); } catch (e) {}
+      mmInfo(`🎉 Cleared in ${MM.moves} moves, ${Math.round((Date.now() - MM.t0) / 1000)}s!`); return;
+    }
+  } else { MM.lock = true; setTimeout(() => { a.classList.remove("f"); c.classList.remove("f"); MM.lock = false; }, 800); }
+  mmInfo();
+}
+document.querySelectorAll("#g-match [data-n]").forEach(b => b.onclick = () => mmStart(+b.dataset.n));
+
+const MJ = { tiles: [], sel: null, undo: [], types: [], zoom: +localStorage.getItem("mjZoom") || (innerWidth < 600 ? 1.25 : 1) };
+function mjLayout() {
+  const P = [], row = (y, x0, x1, z) => { for (let x = x0; x <= x1; x += 2) P.push({ x, y, z }); };
+  [[0,2,24],[2,6,20],[4,4,22],[6,2,24],[8,2,24],[10,4,22],[12,6,20],[14,2,24]].forEach(r => row(r[0], r[1], r[2], 0));
+  P.push({ x: 0, y: 7, z: 0 }, { x: 26, y: 7, z: 0 }, { x: 28, y: 7, z: 0 });
+  for (let y = 2; y <= 12; y += 2) row(y, 8, 18, 1);
+  for (let y = 4; y <= 10; y += 2) row(y, 10, 16, 2);
+  [6, 8].forEach(y => row(y, 12, 14, 3));
+  P.push({ x: 13, y: 7, z: 4 });
+  return P;
+}
+function mjFree(t, alive) {
+  let l = false, r = false;
+  for (const u of alive) {
+    if (u === t) continue;
+    const dy = Math.abs(u.y - t.y);
+    if (u.z === t.z + 1 && Math.abs(u.x - t.x) < 2 && dy < 2) return false;
+    if (u.z === t.z && dy < 2) { if (u.x === t.x - 2) l = true; if (u.x === t.x + 2) r = true; }
+  }
+  return !(l && r);
+}
+function mjAssign(alive, pairTypes) {
+  for (let tries = 0; tries < 50; tries++) {
+    const rem = alive.slice(), pt = shuffle(pairTypes), asg = new Map(); let ok = true;
+    while (rem.length) {
+      const free = rem.filter(t => mjFree(t, rem));
+      if (free.length < 2) { ok = false; break; }
+      const [a, b] = shuffle(free), ty = pt.pop();
+      asg.set(a, ty); asg.set(b, ty);
+      rem.splice(rem.indexOf(a), 1); rem.splice(rem.indexOf(b), 1);
+    }
+    if (ok) { asg.forEach((ty, t) => t.type = ty); return true; }
+  }
+  return false;
+}
+async function mjStart() {
+  $("mjInfo").textContent = "Loading icons…"; $("mjBoard").innerHTML = "";
+  let icons = await pickIcons(36), per = 4;
+  if (icons.length < 36) { icons = icons.slice(0, 18); per = 8; }
+  if (icons.length < 18) { $("mjInfo").textContent = "Couldn't load enough icons."; return; }
+  MJ.tiles = mjLayout().map(p => ({ ...p, alive: true })); MJ.sel = null; MJ.undo = [];
+  const pairTypes = []; icons.forEach(k => { for (let i = 0; i < per / 2; i++) pairTypes.push(k); });
+  mjAssign(MJ.tiles, pairTypes); mjDraw();
+}
+function mjDraw() {
+  const board = $("mjBoard"), alive = MJ.tiles.filter(t => t.alive);
+  const u = Math.round(Math.max(16, Math.min(30, Math.floor(($("mjScroll").clientWidth - 8) / 30))) * MJ.zoom); 
+  board.style.width = (30 * u + 8) + "px"; board.style.height = (16 * u + 8) + "px";
+  const order = alive.slice().sort((a, b) => a.z - b.z);
+  board.innerHTML = "";
+  order.forEach(t => {
+    const free = mjFree(t, alive), d = document.createElement("button");
+    d.className = "tile" + (free ? "" : " blocked") + (MJ.sel === t ? " sel" : "");
+    d.style.cssText = `width:${2 * u}px;height:${2 * u}px;left:${t.x * u - t.z * 3 + 4}px;top:${t.y * u - t.z * 3 + 4}px;z-index:${t.z * 10 + (t.y >> 1)}`;
+    d.innerHTML = `<img src="${iconUrl(t.type)}" alt="">`; d.onclick = () => mjClick(t); t.el = d; board.appendChild(d);
+  });
+  const pairs = mjPairs(alive).length;
+  $("mjInfo").textContent = !alive.length ? "🎉 Board cleared! Great job!" : `${alive.length} tiles left · ${pairs ? pairs + " move" + (pairs > 1 ? "s" : "") + " available" : "No moves, press Shuffle"}`;
+}
+function mjPairs(alive) {
+  const free = alive.filter(t => mjFree(t, alive)), out = [];
+  for (let i = 0; i < free.length; i++) for (let j = i + 1; j < free.length; j++) if (free[i].type === free[j].type) out.push([free[i], free[j]]);
+  return out;
+}
+function mjClick(t) {
+  const alive = MJ.tiles.filter(x => x.alive);
+  if (!mjFree(t, alive)) return;
+  if (!MJ.sel) { MJ.sel = t; return mjDraw(); }
+  if (MJ.sel === t) { MJ.sel = null; return mjDraw(); }
+  if (MJ.sel.type === t.type) { MJ.sel.alive = t.alive = false; MJ.undo.push([MJ.sel, t]); MJ.sel = null; }
+  else MJ.sel = t;
+  mjDraw();
+}
+$("mjNew").onclick = mjStart;
+const mjZoom = d => { MJ.zoom = Math.min(2.25, Math.max(.75, MJ.zoom + d)); try { localStorage.setItem("mjZoom", MJ.zoom); } catch (e) {} if (MJ.tiles.length) mjDraw(); };
+$("mjZoomIn").onclick = () => mjZoom(.25); $("mjZoomOut").onclick = () => mjZoom(-.25);
+$("mjUndo").onclick = () => { const p = MJ.undo.pop(); if (p) { p[0].alive = p[1].alive = true; MJ.sel = null; mjDraw(); } };
+$("mjHint").onclick = () => { const p = mjPairs(MJ.tiles.filter(t => t.alive))[0]; if (p) p.forEach(t => t.el && t.el.classList.add("hint")); };
+$("mjShuf").onclick = () => {
+  const alive = MJ.tiles.filter(t => t.alive); if (!alive.length) return;
+  const counts = {}; alive.forEach(t => counts[t.type] = (counts[t.type] || 0) + 1);
+  const pt = []; Object.keys(counts).forEach(k => { for (let i = 0; i < counts[k] / 2; i++) pt.push(k); });
+  if (mjAssign(alive, pt)) { MJ.sel = null; MJ.undo = []; mjDraw(); }
+};
+window.addEventListener("resize", () => { if (MJ.tiles.length && $("g-mahjong").classList.contains("on")) mjDraw(); });
+
+const CURRENCY = [
+  { name: "Diamond", img: "https://raw.githubusercontent.com/V1si0n-LNpr3D1cf0r/mn-dump-tasksuits/main/icon1.png", emoji: "💎", color: "#5cc8ff" },
+  { name: "Gold", img: "https://raw.githubusercontent.com/V1si0n-LNpr3D1cf0r/mn-dump-tasksuits/main/icon2.png", emoji: "🪙", color: "#f4c542" },
+  { name: "Stamina", img: "https://raw.githubusercontent.com/V1si0n-LNpr3D1cf0r/mn-dump-tasksuits/main/icon3.png", emoji: "⚡", color: "#7ad97a" },
+  { name: "Heart", img: "https://raw.githubusercontent.com/V1si0n-LNpr3D1cf0r/mn-dump-tasksuits/main/icon5.png", emoji: "💖", color: "#ff7aa8" },
+  { name: "Star", img: "https://raw.githubusercontent.com/V1si0n-LNpr3D1cf0r/mn-dump-tasksuits/main/icon4.png", emoji: "⭐", color: "#b58cff" },
+  { name: "Ticket", img: "https://raw.githubusercontent.com/V1si0n-LNpr3D1cf0r/mn-dump-tasksuits/main/icon6.png", emoji: "🎟️", color: "#ff9a5c" }
+];
+const M3 = { g: [], p: [], R: 8, C: 8, lvl: +localStorage.getItem("m3Level") || 1, kinds: 4, score: 0, moves: 0, goal: null, got: 0, sel: null, busy: false, pop: null, done: false };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const m3Rand = () => Math.random() * M3.kinds | 0;
+const fixUrl = u => String(u || "").replace(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/, "https://raw.githubusercontent.com/$1/$2/$3");
+const PW = { h: "↔", v: "↕", b: "✸" };
+function m3Level(n) {
+  const kinds = Math.min(CURRENCY.length, 4 + Math.floor((n - 1) / 4));
+  Object.assign(M3, { lvl: n, kinds, moves: Math.max(15, 28 - Math.floor(n / 3)), score: 0, got: 0, sel: null, busy: false, done: false, pop: null,
+    goal: { target: Math.min(6000, 500 + n * 180), collect: n % 3 === 0 ? { t: Math.random() * kinds | 0, n: Math.min(40, 10 + n * 2) } : null } });
+  try { localStorage.setItem("m3Level", n); } catch (e) {}
+  m3Fill(); $("m3Over").hidden = true; $("m3Note").textContent = ""; m3Draw();
+}
+function m3Fill() {
+  do {
+    M3.g = []; M3.p = [];
+    for (let r = 0; r < M3.R; r++) { M3.g[r] = []; M3.p[r] = []; for (let c = 0; c < M3.C; c++) { let t; do t = m3Rand(); while ((c > 1 && M3.g[r][c - 1] === t && M3.g[r][c - 2] === t) || (r > 1 && M3.g[r - 1][c] === t && M3.g[r - 2][c] === t)); M3.g[r][c] = t; M3.p[r][c] = null; } }
+  } while (!m3Has());
+}
+function m3Runs() {
+  const out = [], { g, p, R, C } = M3, V = (r, c) => p[r][c] === "r" ? -1 - (r * C + c) : g[r][c];
+  for (let r = 0; r < R; r++) for (let c = 0; c < C;) { let k = c; while (k < C && V(r, k) === V(r, c)) k++; if (k - c >= 3) out.push({ d: "h", t: g[r][c], cells: Array.from({ length: k - c }, (_, x) => r * C + c + x) }); c = k; }
+  for (let c = 0; c < C; c++) for (let r = 0; r < R;) { let k = r; while (k < R && V(k, c) === V(r, c)) k++; if (k - r >= 3) out.push({ d: "v", t: g[r][c], cells: Array.from({ length: k - r }, (_, y) => (r + y) * C + c) }); r = k; }
+  return out;
+}
+function m3Swap(r1, c1, r2, c2) { const { g, p } = M3; [g[r1][c1], g[r2][c2]] = [g[r2][c2], g[r1][c1]]; [p[r1][c1], p[r2][c2]] = [p[r2][c2], p[r1][c1]]; }
+function m3Has() {
+  if (M3.p.some(row => row.includes("r"))) return true;
+  for (let r = 0; r < M3.R; r++) for (let c = 0; c < M3.C; c++) for (const [dr, dc] of [[0, 1], [1, 0]]) {
+    if (r + dr >= M3.R || c + dc >= M3.C) continue;
+    m3Swap(r, c, r + dr, c + dc); const ok = m3Runs().length > 0; m3Swap(r, c, r + dr, c + dc); if (ok) return true;
+  }
+  return false;
+}
+function m3Plan(runs, hint) {
+  const cl = new Set(), sp = new Map();
+  runs.forEach(u => u.cells.forEach(i => cl.add(i)));
+  const pick = u => u.cells.find(i => hint.includes(i)) ?? u.cells[u.cells.length >> 1];
+  runs.forEach(u => { if (u.cells.length >= 5) sp.set(pick(u), "r"); else if (u.cells.length === 4) sp.set(pick(u), u.d); });
+  runs.forEach(a => { if (a.d !== "h") return; runs.forEach(b => { if (b.d !== "v" || b.t !== a.t) return; const x = a.cells.find(i => b.cells.includes(i)); if (x != null && !sp.has(x)) sp.set(x, "b"); }); });
+  return { cl, sp };
+}
+function m3Chain(cl, prot) {
+  const { R, C } = M3, q = [...cl];
+  const add = (r, c) => { if (r < 0 || c < 0 || r >= R || c >= C) return; const j = r * C + c; if (!cl.has(j) && !prot.has(j)) { cl.add(j); q.push(j); } };
+  while (q.length) {
+    const i = q.pop(), r = i / C | 0, c = i % C, w = M3.p[r][c];
+    if (w === "h") for (let x = 0; x < C; x++) add(r, x);
+    else if (w === "v") for (let y = 0; y < R; y++) add(y, c);
+    else if (w === "b") for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) add(r + y, c + x);
+    else if (w === "r") { const t = m3Rand(); for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) if (M3.g[y][x] === t) add(y, x); }
+  }
+}
+function m3Draw() {
+  const G = $("m3Grid"), cl = M3.goal.collect, pic = cu => cu.img ? `<img src="${esc(fixUrl(cu.img))}" alt="">` : cu.emoji;
+  G.innerHTML = M3.g.map((row, r) => row.map((t, c) => {
+    const cu = CURRENCY[t], w = M3.p[r][c];
+    return `<button class="m3${w ? " pw" : ""}${M3.sel && M3.sel[0] === r && M3.sel[1] === c ? " sel" : ""}${M3.pop && M3.pop.has(r * M3.C + c) ? " pop" : ""}" data-r="${r}" data-c="${c}" title="${esc(cu.name)}" style="background:${w === "r" ? "var(--panel)" : `color-mix(in srgb,${cu.color} 22%,var(--panel))`}">${w === "r" ? "🌈" : pic(cu)}${w && w !== "r" ? `<i class="pb">${PW[w]}</i>` : ""}</button>`;
+  }).join("")).join("");
+  $("m3Info").innerHTML = `Level ${M3.lvl} · Moves ${M3.moves} · Score ${M3.score}/${M3.goal.target}` + (cl ? ` · Collect ${pic(CURRENCY[cl.t])} ${Math.min(M3.got, cl.n)}/${cl.n}` : "");
+}
+async function m3Try(r1, c1, r2, c2) {
+  if (M3.busy || M3.done) return; M3.busy = true; M3.sel = null;
+  const { g, p, R, C } = M3, ra = p[r1][c1] === "r", rb = p[r2][c2] === "r";
+  let init = null;
+  if (ra || rb) {
+    const t = ra && rb ? -1 : ra ? g[r2][c2] : g[r1][c1];
+    init = new Set([r1 * C + c1, r2 * C + c2]);
+    for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) if (t === -1 || g[y][x] === t) init.add(y * C + x);
+  } else {
+    m3Swap(r1, c1, r2, c2); m3Draw();
+    if (!m3Runs().length) { await sleep(180); m3Swap(r1, c1, r2, c2); m3Draw(); M3.busy = false; return; }
+  }
+  M3.moves--; let combo = 0, hint = [r1 * C + c1, r2 * C + c2];
+  for (;;) {
+    let cl, sp = new Map();
+    if (init) { cl = init; init = null; }
+    else { const runs = m3Runs(); if (!runs.length) break; ({ cl, sp } = m3Plan(runs, hint)); }
+    hint = []; combo++;
+    sp.forEach((_, i) => cl.delete(i));
+    m3Chain(cl, sp);
+    const goal = M3.goal.collect;
+    cl.forEach(i => { if (goal && g[i / C | 0][i % C] === goal.t) M3.got++; });
+    M3.score += cl.size * 10 * combo; M3.pop = cl; m3Draw(); await sleep(240);
+    cl.forEach(i => { g[i / C | 0][i % C] = null; p[i / C | 0][i % C] = null; });
+    sp.forEach((w, i) => { p[i / C | 0][i % C] = w; });
+    for (let c = 0; c < C; c++) {
+      const col = []; for (let r = R - 1; r >= 0; r--) if (g[r][c] != null) col.push([g[r][c], p[r][c]]);
+      while (col.length < R) col.push([m3Rand(), null]);
+      for (let r = 0; r < R; r++) { g[R - 1 - r][c] = col[r][0]; p[R - 1 - r][c] = col[r][1]; }
+    }
+    M3.pop = null; m3Draw(); await sleep(180);
+  }
+  const cl = M3.goal.collect;
+  if (M3.score >= M3.goal.target && (!cl || M3.got >= cl.n)) { M3.done = true; m3End("🎉 Level cleared!", true); }
+  else if (M3.moves <= 0) { M3.done = true; m3End("Out of moves!", false); }
+  else if (!m3Has()) { m3Fill(); $("m3Note").textContent = "No moves left, board reshuffled."; m3Draw(); }
+  M3.busy = false;
+}
+let m3Down = null;
+$("m3Grid").addEventListener("pointerdown", e => { const b = e.target.closest(".m3"); m3Down = b ? { r: +b.dataset.r, c: +b.dataset.c, x: e.clientX, y: e.clientY } : null; });
+document.addEventListener("pointerup", e => {
+  if (!m3Down || M3.busy || M3.done) { m3Down = null; return; }
+  const { r, c, x, y } = m3Down; m3Down = null;
+  const dx = e.clientX - x, dy = e.clientY - y;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) > 18) {
+    const [r2, c2] = Math.abs(dx) > Math.abs(dy) ? [r, c + Math.sign(dx)] : [r + Math.sign(dy), c];
+    if (r2 >= 0 && r2 < M3.R && c2 >= 0 && c2 < M3.C) m3Try(r, c, r2, c2);
+  } else if (!M3.sel) { M3.sel = [r, c]; m3Draw(); }
+  else if (Math.abs(M3.sel[0] - r) + Math.abs(M3.sel[1] - c) === 1) m3Try(M3.sel[0], M3.sel[1], r, c);
+  else { M3.sel = [r, c]; m3Draw(); }
+});
+function m3End(msg, win) { $("m3Msg").textContent = msg; $("m3Next").hidden = !win; $("m3Again").hidden = win; $("m3Over").hidden = false; $("m3Grid").scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+$("m3Again").onclick = () => m3Level(M3.lvl);
+$("m3Retry").onclick = () => m3Level(M3.lvl);
+$("m3Next").onclick = () => m3Level(M3.lvl + 1);
+
+const WSG = { n: 0, score: 0, cur: null, lock: false };
+function wsStart() { WSG.n = 0; WSG.score = 0; wsNext(); }
+function wsNext() {
+  if (WSG.n >= 10) { $("wsImg").hidden = true; $("wsBtns").innerHTML = '<button class="btn primary" id="wsAgain">Play again</button>'; $("wsAgain").onclick = wsStart; $("wsMsg").textContent = `Done! ${WSG.score}/10`; return; }
+  WSG.cur = ITEMS.filter(i => i.type)[Math.random() * ITEMS.length | 0] || ITEMS[0]; WSG.lock = false;
+  $("wsImg").hidden = false; $("wsImg").src = iconUrl(WSG.cur.icon);
+  $("wsBtns").innerHTML = TYPES.map(t => `<button class="btn" data-t="${t}">${t}</button>`).join("");
+  $("wsBtns").querySelectorAll("button").forEach(b => b.onclick = () => wsPick(b));
+  $("wsMsg").textContent = `Item ${WSG.n + 1} of 10`;
+}
+function wsPick(b) {
+  if (WSG.lock) return; WSG.lock = true;
+  const ok = b.dataset.t === WSG.cur.type; if (ok) WSG.score++;
+  b.classList.add(ok ? "good" : "bad"); $("wsBtns").querySelectorAll("button").forEach(x => { if (x.dataset.t === WSG.cur.type) x.classList.add("good"); });
+  $("wsMsg").textContent = (ok ? "✓ " : "✗ ") + WSG.cur.name; WSG.n++; setTimeout(wsNext, 1000);
+}
+
+const MP = { n: 0, score: 0, lock: false, pool: null };
+function suitItems(x) { return x.items.map(id => IMAP.get(String(id))).filter(Boolean); }
+function mpStart() { MP.n = 0; MP.score = 0; MP.pool = MP.pool || SUITS.map(x => ({ x, it: suitItems(x) })).filter(o => o.it.length >= 4 && o.it.length <= 9); mpNext(); }
+function mpNext() {
+  if (MP.n >= 8) { $("mpShown").innerHTML = ""; $("mpOpts").innerHTML = '<button class="btn primary" id="mpAgain">Play again</button>'; $("mpAgain").onclick = mpStart; $("mpSuit").textContent = ""; $("mpMsg").textContent = `Done! ${MP.score}/8`; return; }
+  const { x, it } = MP.pool[Math.random() * MP.pool.length | 0], miss = it[Math.random() * it.length | 0]; MP.lock = false;
+  const decoys = shuffle(ITEMS.filter(i => i.type === miss.type && !it.includes(i))).slice(0, 3), opts = shuffle([miss, ...decoys]);
+  $("mpSuit").textContent = x.name;
+  $("mpShown").innerHTML = it.filter(i => i !== miss).map(i => `<div class="opt" style="cursor:default"><img src="${iconUrl(i.icon)}" alt=""></div>`).join("") + '<div class="opt" style="cursor:default;font-size:1.6rem">?</div>';
+  $("mpOpts").innerHTML = opts.map((o, i) => `<button class="opt"><img src="${iconUrl(o.icon)}" alt=""></button>`).join("");
+  $("mpOpts").querySelectorAll("button").forEach((b, i) => b.onclick = () => {
+    if (MP.lock) return; MP.lock = true; const ok = opts[i] === miss; if (ok) MP.score++; b.classList.add(ok ? "good" : "bad");
+    $("mpOpts").querySelectorAll("button").forEach((y, j) => { if (opts[j] === miss) y.classList.add("good"); });
+    $("mpMsg").textContent = (ok ? "✓ " : "✗ ") + miss.name; MP.n++; setTimeout(mpNext, 1400);
+  });
+  $("mpMsg").textContent = `Round ${MP.n + 1} of 8`;
+}
+
+const SS = { bins: [], tiles: [], sel: null, miss: 0 };
+function ssStart() {
+  const pool = SUITS.map(x => ({ x, it: suitItems(x) })).filter(o => o.it.length >= 3);
+  SS.bins = shuffle(pool).slice(0, 3); SS.sel = null; SS.miss = 0;
+  SS.tiles = shuffle(SS.bins.flatMap(b => shuffle(b.it).slice(0, 3)));
+  $("ssMsg").textContent = ""; ssDraw();
+}
+function ssDraw() {
+  $("ssBins").innerHTML = SS.bins.map((b, i) => `<button class="opt" data-i="${i}" style="min-width:110px"><img src="${THUMB + encodeURIComponent(b.x.id)}.png" alt="" style="width:80px;height:80px"><small>${esc(b.x.name)}</small></button>`).join("");
+  $("ssTiles").innerHTML = SS.tiles.map((t, i) => `<button class="opt${SS.sel === i ? " sel" : ""}" data-i="${i}"><img src="${iconUrl(t.icon)}" alt="" title="${esc(t.name)}"></button>`).join("");
+  $("ssTiles").querySelectorAll("button").forEach(b => b.onclick = () => { SS.sel = +b.dataset.i; ssDraw(); });
+  $("ssBins").querySelectorAll("button").forEach(b => b.onclick = () => {
+    if (SS.sel === null) return; const t = SS.tiles[SS.sel];
+    if (SS.bins[+b.dataset.i].it.includes(t)) { SS.tiles.splice(SS.sel, 1); SS.sel = null; if (!SS.tiles.length) $("ssMsg").textContent = `🎉 Sorted! Mistakes: ${SS.miss}`; }
+    else { SS.miss++; $("ssMsg").textContent = "Not that one. Mistakes: " + SS.miss; }
+    ssDraw();
+  });
+}
+$("ssNew").onclick = ssStart;
+
+const WD = { list: null, words: null, letters: [], ans: [], shown: [], found: new Set(), used: [], bonus: 0 };
+const wdCount = w => { const m = {}; for (const c of w) m[c] = (m[c] || 0) + 1; return m; };
+const wdFits = (w, m) => { const u = {}; for (const c of w) { u[c] = (u[c] || 0) + 1; if (u[c] > (m[c] || 0)) return false; } return true; };
+function wdStart() {
+  if (!WD.list) {
+    WD.words = new Map();
+    ITEMS.forEach(it => (it.name.replace(/['’]/g, "").match(/[A-Za-z]+/g) || []).forEach(w => { w = w.toUpperCase(); if (w.length >= 3 && w.length <= 7 && !WD.words.has(w)) WD.words.set(w, it); }));
+    WD.list = [...WD.words.keys()];
+  }
+  const bases = WD.list.filter(w => w.length >= 5);
+  let base, ans = [];
+  for (let t = 0; t < 80; t++) { base = bases[Math.random() * bases.length | 0]; const m = wdCount(base); ans = WD.list.filter(w => wdFits(w, m)); if (ans.length >= 6 && ans.length <= 30) break; }
+  ans.sort((a, b) => a.length - b.length || a.localeCompare(b));
+  const shown = new Set([base]); shuffle(ans).slice(0, 11).forEach(w => shown.add(w));
+  Object.assign(WD, { letters: shuffle(base.split("")), ans, shown: [...shown].sort((a, b) => a.length - b.length || a.localeCompare(b)), found: new Set(), used: [], bonus: 0 });
+  $("wdMsg").textContent = ""; wdDraw();
+}
+function wdDraw() {
+  const chip = w => WD.found.has(w) ? `<span class="slot found"><img src="${iconUrl(WD.words.get(w).icon)}" alt="" title="${esc(WD.words.get(w).name)}">${[...w].map(c => `<span>${c}</span>`).join("")}</span>` : `<span class="slot">${[...w].map(() => "<span></span>").join("")}</span>`;
+  const lens = [...new Set(WD.shown.map(w => w.length))];
+  $("wdSlots").innerHTML = lens.map(n => `<div class="row" style="margin:4px 0">${WD.shown.filter(w => w.length === n).map(chip).join("")}</div>`).join("");
+  $("wdCur").textContent = WD.used.map(i => WD.letters[i]).join("");
+  const n = WD.letters.length;
+  $("wdWheel").innerHTML = WD.letters.map((c, i) => { const a = i / n * Math.PI * 2 - Math.PI / 2; return `<button class="${WD.used.includes(i) ? "sel" : ""}" style="left:${115 + 82 * Math.cos(a)}px;top:${115 + 82 * Math.sin(a)}px">${c}</button>`; }).join("");
+  $("wdWheel").querySelectorAll("button").forEach((b, i) => b.onclick = () => { const k = WD.used.indexOf(i); if (k >= 0) WD.used.splice(k, 1); else WD.used.push(i); wdDraw(); });
+}
+$("wdClear").onclick = () => { WD.used = []; wdDraw(); };
+$("wdShuf").onclick = () => { WD.letters = shuffle(WD.letters); WD.used = []; wdDraw(); };
+$("wdNext").onclick = wdStart;
+$("wdGo").onclick = () => {
+  const w = WD.used.map(i => WD.letters[i]).join(""); WD.used = [];
+  if (WD.found.has(w)) $("wdMsg").textContent = "Already found.";
+  else if (WD.ans.includes(w)) { WD.found.add(w); if (WD.shown.includes(w)) $("wdMsg").textContent = "✓ " + WD.words.get(w).name; else { WD.bonus++; $("wdMsg").textContent = "⭐ Bonus word! (" + WD.bonus + ")"; } }
+  else $("wdMsg").textContent = w.length < 3 ? "Use at least 3 letters." : "Not an item word.";
+  if (WD.shown.every(x => WD.found.has(x))) $("wdMsg").textContent = "🎉 Round cleared!";
+  wdDraw();
+};
+
+const SH = { streak: 0, lock: false, pool: null };
+function shNext() {
+  SH.pool = SH.pool || SUITS.map(x => ({ x, it: suitItems(x).filter(i => i.type !== "Makeup") })).filter(o => o.it.length);
+  const { x, it } = SH.pool[Math.random() * SH.pool.length | 0], item = it[Math.random() * it.length | 0]; SH.lock = false;
+  const opts = shuffle([x, ...shuffle(SH.pool.filter(o => o.x !== x && !o.it.includes(item))).slice(0, 3).map(o => o.x)]);
+  $("shImg").src = iconUrl(item.icon);
+  $("shOpts").innerHTML = opts.map(o => `<button class="opt" style="width:130px"><img src="${THUMB + encodeURIComponent(o.id)}.png" alt="" style="width:100px;height:100px"><small>${esc(o.name)}</small></button>`).join("");
+  $("shOpts").querySelectorAll("button").forEach((b, i) => b.onclick = () => {
+    if (SH.lock) return; SH.lock = true; const ok = opts[i] === x;
+    SH.streak = ok ? SH.streak + 1 : 0; b.classList.add(ok ? "good" : "bad");
+    $("shOpts").querySelectorAll("button").forEach((y, j) => { if (opts[j] === x) y.classList.add("good"); });
+    $("shMsg").textContent = `${ok ? "✓" : "✗"} ${item.name} is from ${x.name} · Streak ${SH.streak}`;
+    setTimeout(shNext, 1600);
+  });
+}
+function shStart() { SH.streak = 0; $("shMsg").textContent = "Streak 0"; shNext(); }
+
+const DU = { streak: 0, lock: false };
+function duNext() {
+  DU.lock = false; const more = true; let a, b;
+  do { a = SUITS[Math.random() * SUITS.length | 0]; b = SUITS[Math.random() * SUITS.length | 0]; } while (a === b || (more ? a.items.length === b.items.length : a.order === b.order));
+  $("duQ").textContent = more ? "Which suit has MORE pieces?" : "Which suit was released LATER?";
+  $("duOpts").innerHTML = [a, b].map(x => `<button class="opt" style="width:150px"><img src="${THUMB + encodeURIComponent(x.id)}.png" alt="" style="width:110px;height:110px"><small>${esc(x.name)}</small></button>`).join("");
+  $("duOpts").querySelectorAll("button").forEach((btn, i) => btn.onclick = () => {
+    if (DU.lock) return; DU.lock = true; const x = i ? b : a, y = i ? a : b;
+    const ok = more ? x.items.length > y.items.length : x.order > y.order;
+    DU.streak = ok ? DU.streak + 1 : 0; btn.classList.add(ok ? "good" : "bad");
+    $("duMsg").textContent = (ok ? "✓ " : "✗ ") + (more ? `${a.items.length} vs ${b.items.length} pieces` : `Release #${a.order + 1} vs #${b.order + 1}`) + " · Streak " + DU.streak;
+    setTimeout(duNext, 1500);
+  });
+}
+function duStart() { DU.streak = 0; $("duMsg").textContent = "Streak 0"; duNext(); }
+
+const SL = { n: 3, t: [], img: "", moves: 0 };
+const slNb = (i, N) => { const r = i / N | 0, c = i % N, o = []; if (r > 0) o.push(i - N); if (r < N - 1) o.push(i + N); if (c > 0) o.push(i - 1); if (c < N - 1) o.push(i + 1); return o; };
+async function slStart(n) {
+  if (n) SL.n = n; const N = SL.n; let id = null; $("slMsg").textContent = "Loading…";
+  for (let k = 0; k < 10 && !id; k++) { const c = SUITS[Math.random() * SUITS.length | 0]; if (await loads(THUMB + encodeURIComponent(c.id) + ".png")) id = c.id; }
+  SL.img = THUMB + encodeURIComponent(id) + ".png"; SL.moves = 0; SL.t = [...Array(N * N).keys()];
+  let e = N * N - 1;
+  for (let i = 0; i < N * N * 40; i++) { const nb = slNb(e, N), j = nb[Math.random() * nb.length | 0]; [SL.t[e], SL.t[j]] = [SL.t[j], SL.t[e]]; e = j; }
+  $("slMsg").textContent = ""; slDraw();
+}
+function slDraw() {
+  const N = SL.n, g = $("slGrid"); g.style.gridTemplateColumns = `repeat(${N},1fr)`;
+  g.innerHTML = SL.t.map((v, i) => v === N * N - 1 ? '<div class="sl0"></div>' : `<button class="sltile" data-i="${i}" style="background-image:url('${SL.img}');background-size:${N * 100}% ${N * 100}%;background-position:${v % N * 100 / (N - 1)}% ${(v / N | 0) * 100 / (N - 1)}%"></button>`).join("");
+  g.querySelectorAll(".sltile").forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, e = SL.t.indexOf(N * N - 1); if (!slNb(e, N).includes(i)) return;
+    [SL.t[e], SL.t[i]] = [SL.t[i], SL.t[e]]; SL.moves++; slDraw();
+    $("slMsg").textContent = SL.t.every((v, k) => v === k) ? `🎉 Solved in ${SL.moves} moves!` : "Moves: " + SL.moves;
+  });
+}
+document.querySelectorAll("#g-slide [data-n]").forEach(b => b.onclick = () => slStart(+b.dataset.n));
+$("slNew").onclick = () => slStart();
+
+const HG = { pool: null, name: "", g: new Set(), miss: 0 };
+function hgStart() {
+  HG.pool = HG.pool || ITEMS.filter(i => /^[A-Za-z' ]{4,22}$/.test(i.name));
+  const it = HG.pool[Math.random() * HG.pool.length | 0]; HG.name = it.name.toUpperCase(); HG.g = new Set(); HG.miss = 0;
+  $("hgImg").src = iconUrl(it.icon); hgDraw();
+}
+function hgDraw() {
+  const won = [...HG.name].every(c => !/[A-Z]/.test(c) || HG.g.has(c)), lost = HG.miss >= 6;
+  $("hgWord").innerHTML = [...HG.name].map(c => c === " " ? "&nbsp;&nbsp;" : !/[A-Z]/.test(c) ? c : HG.g.has(c) || lost ? c : "_").join(" ");
+  $("hgLives").textContent = "❤️".repeat(6 - HG.miss) + "🖤".repeat(HG.miss);
+  $("hgMsg").textContent = won ? "🎉 You got it!" : lost ? "Out of lives!" : "";
+  $("hgKeys").innerHTML = won || lost ? '<button class="btn primary" id="hgAgain">Next item</button>' : "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(c => `<button class="btn ${HG.g.has(c) ? (HG.name.includes(c) ? "good" : "bad") : ""}" style="min-width:36px;padding:6px" ${HG.g.has(c) ? "disabled" : ""}>${c}</button>`).join("");
+  if (won || lost) $("hgAgain").onclick = hgStart;
+  else $("hgKeys").querySelectorAll("button").forEach(b => b.onclick = () => { const c = b.textContent; HG.g.add(c); if (!HG.name.includes(c)) HG.miss++; hgDraw(); });
+}
+
+const CT = { on: false, x: .5, items: [], score: 0, lives: 3, hit: 0, last: 0, spawn: 0, by: null, tgt: null, raf: 0, best: +localStorage.getItem("ctBest") || 0 };
+function ctHud() { $("ctHud").textContent = `Catch: ${CT.tgt ? CT.tgt[0].type : "…"} · Score ${CT.score} · ${"❤️".repeat(Math.max(0, CT.lives))} · Best ${CT.best}`; }
+function ctNewTarget() { const old = CT.tgt; do CT.tgt = CT.by[Math.random() * CT.by.length | 0]; while (CT.by.length > 1 && CT.tgt === old); }
+function ctStart() {
+  cancelAnimationFrame(CT.raf); $("ctArea").querySelectorAll(".ctit").forEach(e => e.remove());
+  CT.by = CT.by || TYPES.map(t => ITEMS.filter(i => i.type === t)).filter(a => a.length > 9);
+  Object.assign(CT, { on: true, items: [], score: 0, lives: 3, hit: 0, last: 0, spawn: 0 }); ctNewTarget(); ctHud(); $("ctMsg").textContent = ""; $("ctGo").textContent = "Restart";
+  CT.raf = requestAnimationFrame(ctLoop);
+}
+function ctLoop(ts) {
+  if (!CT.on) return;
+  if (!$("g-catch").classList.contains("on")) { CT.on = false; $("ctMsg").textContent = "Paused. Press Restart."; return; }
+  const dt = Math.min(40, ts - (CT.last || ts)); CT.last = ts;
+  const A = $("ctArea"), W = A.clientWidth, H = A.clientHeight, bx = CT.x * W;
+  CT.spawn -= dt;
+  if (CT.spawn <= 0) {
+    CT.spawn = Math.max(380, 900 - CT.score * 8);
+    const arr = Math.random() < .45 ? CT.tgt : CT.by[Math.random() * CT.by.length | 0], it = arr[Math.random() * arr.length | 0];
+    const e = document.createElement("img"); e.className = "ctit"; e.src = iconUrl(it.icon); const x = 30 + Math.random() * (W - 60); e.style.left = x + "px"; A.appendChild(e);
+    CT.items.push({ e, x, y: -40, t: it.type, v: .12 + Math.random() * .05 + CT.score * .002 });
+  }
+  CT.items = CT.items.filter(o => {
+    o.y += o.v * dt; o.e.style.top = o.y + "px";
+    if (o.y > H - 70 && o.y < H - 15 && Math.abs(o.x - bx) < 46) {
+      if (o.t === CT.tgt[0].type) { CT.score++; if (++CT.hit % 6 === 0) ctNewTarget(); } else CT.lives--;
+      o.e.remove(); ctHud(); return false;
+    }
+    if (o.y > H) { o.e.remove(); return false; } return true;
+  });
+  $("ctBasket").style.left = bx + "px";
+  if (CT.lives <= 0) { CT.on = false; if (CT.score > CT.best) { CT.best = CT.score; try { localStorage.setItem("ctBest", CT.best); } catch (e) {} } ctHud(); $("ctMsg").textContent = `Game over! Score ${CT.score}`; return; }
+  CT.raf = requestAnimationFrame(ctLoop);
+}
+const ctSteer = e => { const r = $("ctArea").getBoundingClientRect(); CT.x = Math.min(.94, Math.max(.06, (e.clientX - r.left) / r.width)); };
+$("ctArea").onpointermove = ctSteer; $("ctArea").onpointerdown = ctSteer;
+document.addEventListener("keydown", e => { if (!$("g-catch").classList.contains("on")) return; if (e.key === "ArrowLeft") CT.x = Math.max(.06, CT.x - .06); if (e.key === "ArrowRight") CT.x = Math.min(.94, CT.x + .06); });
+$("ctGo").onclick = ctStart;
+$("ctBasket").style.left = "50%";
+
+const GL = { level: Math.max(1, +localStorage.getItem("glLevel") || 1), moves: 0, pieces: [], selected: "target", won: false, best: +localStorage.getItem("glBest") || 0 };
+
+function glSolve(pcs) {
+  const key = a => a.reduce((k, v) => k * 7 + v, 0), start = pcs.map(p => p.axis === "h" ? p.col : p.row), seen = new Set([key(start)]);
+  let cur = [start], dist = 0;
+  while (cur.length && seen.size < 15000) {
+    const next = [];
+    for (const pos of cur) {
+      if (pos[0] + pcs[0].len === 6) return dist + 1;
+      const occ = new Array(36).fill(-1);
+      pcs.forEach((p, i) => { for (let k = 0; k < p.len; k++) occ[(p.axis === "h" ? p.row : pos[i] + k) * 6 + (p.axis === "h" ? pos[i] + k : p.col)] = i; });
+      for (let i = 0; i < pcs.length; i++) for (const d of [-1, 1]) {
+        const p = pcs[i], np = pos[i] + d; if (np < 0 || np + p.len > 6) continue;
+        const e = d < 0 ? np : np + p.len - 1;
+        if (occ[(p.axis === "h" ? p.row : e) * 6 + (p.axis === "h" ? e : p.col)] !== -1) continue;
+        const q = pos.slice(); q[i] = np; const k = key(q);
+        if (!seen.has(k)) { seen.add(k); next.push(q); }
+      }
+    }
+    cur = next; dist++;
+  }
+  return -1;
+}
+function glGen(level) {
+  const want = Math.min(30, 6 + level * 2), n = Math.min(11, 4 + Math.floor(level / 2)), tries = Math.min(70, 30 + level * 4);
+  let best = null;
+  for (let t = 0; t < tries; t++) {
+    const pcs = [{ axis: "h", len: 2, row: 2, col: Math.random() * 2 | 0, target: true }], occ = new Set();
+    const cells = p => Array.from({ length: p.len }, (_, k) => (p.axis === "h" ? p.row : p.row + k) * 6 + (p.axis === "h" ? p.col + k : p.col));
+    cells(pcs[0]).forEach(i => occ.add(i));
+    for (let g = 0; g < 90 && pcs.length < n + 1; g++) {
+      const axis = Math.random() < .5 ? "h" : "v", len = Math.random() < .7 ? 2 : 3;
+      const p = { axis, len, row: Math.random() * (axis === "v" ? 7 - len : 6) | 0, col: Math.random() * (axis === "h" ? 7 - len : 6) | 0 };
+      if (axis === "h" && p.row === 2) continue;
+      if (cells(p).some(i => occ.has(i))) continue;
+      pcs.push(p); cells(p).forEach(i => occ.add(i));
+    }
+    const d = glSolve(pcs); if (d < 3) continue;
+    if (!best || Math.abs(d - want) < Math.abs(best.d - want)) best = { pcs, d };
+    if (d >= want && d <= want + 3) break;
+  }
+  if (!best) { const pcs = [{ axis: "h", len: 2, row: 2, col: 0, target: true }, { axis: "v", len: 2, row: 1, col: 3 }]; best = { pcs, d: glSolve(pcs) }; }
+  return best;
+}
+function glStart() {
+  GL.moves = 0; GL.won = false; GL.selected = "target";
+  const pool = shuffle(ITEMS.length ? ITEMS : ICONS.map((icon, i) => ({ id: String(i), icon, name: icon })));
+  const g = glGen(GL.level); GL.par = g.d;
+  GL.pieces = g.pcs.map((p, i) => ({ ...p, id: i ? "b" + i : "target", icon: pool[i % pool.length].icon, name: pool[i % pool.length].name }));
+  glDraw();
+}
+function glCells(piece) {
+  const cells = [];
+  for (let i = 0; i < piece.len; i++) cells.push(piece.axis === "h" ? [piece.row, piece.col + i] : [piece.row + i, piece.col]);
+  return cells;
+}
+function glCanMove(piece, dir) {
+  if (GL.won || (piece.axis === "h" && !["left", "right"].includes(dir)) || (piece.axis === "v" && !["up", "down"].includes(dir))) return false;
+  const delta = ({ left: [0, -1], right: [0, 1], up: [-1, 0], down: [1, 0] })[dir];
+  const nr = piece.row + delta[0], nc = piece.col + delta[1];
+  if (piece.target && dir === "right" && piece.col + piece.len === 6) return true;
+  if (nr < 0 || nc < 0 || nr + (piece.axis === "v" ? piece.len : 1) > 6 || nc + (piece.axis === "h" ? piece.len : 1) > 6) return false;
+  const occupied = new Set(GL.pieces.filter(p => p !== piece).flatMap(p => glCells(p).map(([r,c]) => r + "," + c)));
+  return glCells({ ...piece, row: nr, col: nc }).every(([r,c]) => !occupied.has(r + "," + c));
+}
+function glDraw() {
+  const board = $("glBoard");
+  board.innerHTML = GL.pieces.map(p => `<button class="gl-piece ${p.axis === "v" ? "vertical" : ""} ${p.target ? "target" : ""} ${GL.selected === p.id ? "sel" : ""}" data-id="${p.id}" title="${esc(p.name)}" style="grid-row:${p.row + 1}/span ${p.axis === "v" ? p.len : 1};grid-column:${p.col + 1}/span ${p.axis === "h" ? p.len : 1}"><span class="gl-ico">${Array(p.len).fill(`<i style="background-image:url('${iconUrl(p.icon)}')"></i>`).join("")}</span></button>`).join("");
+  board.querySelectorAll(".gl-piece").forEach(b => b.onclick = () => { if (GL.won) return; GL.selected = b.dataset.id; glDraw(); });
+  const p = GL.pieces.find(x => x.id === GL.selected) || GL.pieces[0];
+  $("glInfo").textContent = `Level ${GL.level} · Moves ${GL.moves} · Par ${GL.par || "—"} · Best ${GL.best || "—"} moves`;
+  ["Up", "Down", "Left", "Right"].forEach(d => { const b = $("gl" + d); b.disabled = !p || !glCanMove(p, d.toLowerCase()); });
+  $("glMsg").textContent = GL.won ? `Puzzle cleared in ${GL.moves} moves!` : "Drag or swipe an item to slide it (or tap it and use the arrows).";
+  $("glNext").hidden = !GL.won;
+}
+function glMove(dir) {
+  if (GL.won) return;
+  const p = GL.pieces.find(x => x.id === GL.selected); if (!p || !glCanMove(p, dir)) return;
+  if (p.target && dir === "right" && p.col + p.len === 6) {
+    GL.won = true; if (!GL.best || GL.moves + 1 < GL.best) { GL.best = GL.moves + 1; localStorage.setItem("glBest", GL.best); }
+    GL.moves++; GL.level++; localStorage.setItem("glLevel", GL.level); glDraw(); return;
+  }
+  const d = ({ left: [0, -1], right: [0, 1], up: [-1, 0], down: [1, 0] })[dir]; p.row += d[0]; p.col += d[1]; GL.moves++; glDraw();
+}
+["Up", "Down", "Left", "Right"].forEach(d => $("gl" + d).onclick = () => glMove(d.toLowerCase()));
+$("glNew").onclick = glStart; $("glNext").onclick = glStart;
+let glDrag = null;
+$("glBoard").addEventListener("pointerdown", e => {
+  if (GL.won) return;
+  const el = e.target.closest(".gl-piece");
+  if (el && GL.selected !== el.dataset.id) { GL.selected = el.dataset.id; glDraw(); }
+  const p = GL.pieces.find(x => x.id === GL.selected); if (!p) return;
+  glDrag = { id: p.id, x: e.clientX, y: e.clientY, done: 0 };
+  try { $("glBoard").setPointerCapture(e.pointerId); } catch (err) {}
+});
+$("glBoard").addEventListener("pointermove", e => {
+  if (!glDrag || GL.won) return;
+  const p = GL.pieces.find(x => x.id === glDrag.id); if (!p) return;
+  const h = p.axis === "h", cs = $("glBoard").clientWidth / 6, d = h ? e.clientX - glDrag.x : e.clientY - glDrag.y;
+  const want = Math.trunc(d / cs + Math.sign(d) * .4), pos = h ? "right" : "down", neg = h ? "left" : "up";
+  while (glDrag.done < want && glCanMove(p, pos)) { glMove(pos); glDrag.done++; if (GL.won) return; }
+  while (glDrag.done > want && glCanMove(p, neg)) { glMove(neg); glDrag.done--; }
+});
+["pointerup", "pointercancel"].forEach(t => $("glBoard").addEventListener(t, () => { glDrag = null; }));
+document.addEventListener("keydown", e => { if (!$("g-gridlock").classList.contains("on")) return; if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)) { e.preventDefault(); glMove(e.key.slice(5).toLowerCase()); } });
+
+const SUD_BOX = { 4: [2, 2], 6: [2, 3], 8: [2, 4], 9: [3, 3], 10: [2, 5] };
+const SUD = { size: SUD_BOX[+localStorage.getItem("sudSize")] ? +localStorage.getItem("sudSize") : 10, level: 1, solution: [], board: [], fixed: [], set: [], selected: -1, moves: 0, won: false, best: 0 };
+
+const sudLevelOf = n => Math.max(1, +localStorage.getItem("sudLevel" + n) || (n === 10 ? +localStorage.getItem("sudLevel") : 0) || 1);
+SUD.best = +localStorage.getItem("sudBest" + SUD.size) || 0; SUD.level = sudLevelOf(SUD.size);
+function sudIconMarkup(n) {
+  const a = ATTRIBUTES[n], url = ATTRIBUTE_IMAGE_URLS[a.key];
+  return url ? `<img src="${esc(fixUrl(url))}" alt="${esc(a.label)}" title="${esc(a.label)}">` : `<span class="attr-fallback" title="${esc(a.label)}">${a.short}</span>`;
+}
+function sudSolution() {
+  const N = SUD.size, [bR, bC] = SUD_BOX[N], rng = n => [...Array(n).keys()];
+  const rows = shuffle(rng(N / bR)).flatMap(g => shuffle(rng(bR)).map(r => g * bR + r));
+  const cols = shuffle(rng(N / bC)).flatMap(g => shuffle(rng(bC)).map(c => g * bC + c));
+  const sym = shuffle(shuffle(rng(ATTRIBUTES.length)).slice(0, N)); 
+  SUD.set = sym.slice().sort((x, y) => x - y);
+  return rows.map(r => cols.map(c => sym[(bC * (r % bR) + Math.floor(r / bR) + c) % N]));
+}
+function sudStart() {
+  const N = SUD.size;
+  SUD.solution = sudSolution(); SUD.board = SUD.solution.flat(); SUD.fixed = Array(N * N).fill(true); SUD.selected = -1; SUD.moves = 0; SUD.won = false;
+  const blanks = Math.round(N * N * Math.min(.68, .42 + (SUD.level - 1) * .015));
+  shuffle([...Array(N * N).keys()]).slice(0, blanks).forEach(i => { SUD.board[i] = null; SUD.fixed[i] = false; });
+  $("sudMsg").textContent = "Choose an empty cell, then choose an attribute below.";
+  sudDraw();
+}
+function sudDraw() {
+  const N = SUD.size, [bR, bC] = SUD_BOX[N], board = $("sudBoard");
+  $("sudDesc").textContent = `Fill the ${N}×${N} grid with ${N} of Love Nikki’s ten scoring attributes. Each row, column, and ${bR}×${bC} box must contain every attribute exactly once.`;
+  $("sudInfo").textContent = `Level ${SUD.level} · Moves ${SUD.moves} · Best ${SUD.best || "—"} moves`;
+  document.querySelectorAll("#sudSizes .btn").forEach(b => b.setAttribute("aria-pressed", +b.dataset.n === N));
+  board.style.gridTemplateColumns = `repeat(${N},minmax(0,1fr))`;
+  board.style.width = `min(100%,${Math.min(560, N * (N <= 6 ? 72 : 60))}px)`; board.style.minWidth = N >= 9 ? N * 34 + "px" : "0";
+  board.innerHTML = SUD.board.map((v, i) => { const r = Math.floor(i / N), c = i % N;
+    const edge = `${c % bC === 0 ? " bl" : ""}${r % bR === 0 ? " bt" : ""}${c === N - 1 ? " br" : ""}${r === N - 1 ? " bb" : ""}`;
+    return `<button class="sud-cell ${SUD.fixed[i] ? "fixed" : ""} ${SUD.selected === i ? "sel" : ""}${edge}" data-i="${i}" ${SUD.fixed[i] || SUD.won ? "disabled" : ""} aria-label="Row ${r + 1}, column ${c + 1}${v == null ? ", empty" : ", " + ATTRIBUTES[v].label}">${v == null ? "" : sudIconMarkup(v)}</button>`; }).join("");
+  board.querySelectorAll(".sud-cell:not(.fixed)").forEach(b => b.onclick = () => { SUD.selected = +b.dataset.i; sudDraw(); });
+  const pal = $("sudPalette"); pal.style.gridTemplateColumns = `repeat(${Math.min(N, 5)},minmax(48px,1fr))`;
+  pal.innerHTML = SUD.set.map(i => `<button class="sud-choice" data-v="${i}" title="${ATTRIBUTES[i].label}">${sudIconMarkup(i)}<span>${ATTRIBUTES[i].label}</span></button>`).join("");
+  pal.querySelectorAll("button").forEach(b => b.onclick = () => sudPlace(+b.dataset.v));
+  $("sudNext").hidden = !SUD.won;
+}
+function sudConflict(index, value) {
+  const N = SUD.size, [bR, bC] = SUD_BOX[N], r = Math.floor(index / N), c = index % N;
+  for (let x = 0; x < N; x++) if (x !== c && SUD.board[r * N + x] === value) return true;
+  for (let y = 0; y < N; y++) if (y !== r && SUD.board[y * N + c] === value) return true;
+  const r0 = Math.floor(r / bR) * bR, c0 = Math.floor(c / bC) * bC;
+  for (let y = r0; y < r0 + bR; y++) for (let x = c0; x < c0 + bC; x++) if (y * N + x !== index && SUD.board[y * N + x] === value) return true;
+  return false;
+}
+function sudPlace(value) {
+  const i = SUD.selected;
+  if (SUD.won || i < 0 || SUD.fixed[i]) { $("sudMsg").textContent = "Select an empty cell first."; return; }
+  if (sudConflict(i, value)) { $("sudMsg").textContent = `${ATTRIBUTES[value].label} already appears in that row, column, or ${SUD_BOX[SUD.size].join("×")} box.`; return; }
+  SUD.board[i] = value; SUD.moves++; SUD.selected = -1; $("sudMsg").textContent = "Placed! Keep going."; sudDraw();
+}
+function sudCheck() {
+  if (SUD.board.some(v => v == null)) { $("sudMsg").textContent = `Still ${SUD.board.filter(v => v == null).length} empty cells to fill.`; return; }
+  const correct = SUD.board.every((v, i) => !sudConflict(i, v));
+  if (!correct) { $("sudMsg").textContent = "Not quite! Check the attributes and try again."; return; }
+  SUD.won = true; if (!SUD.best || SUD.moves < SUD.best) { SUD.best = SUD.moves; localStorage.setItem("sudBest" + SUD.size, SUD.best); }
+  SUD.level++; localStorage.setItem("sudLevel" + SUD.size, SUD.level); $("sudMsg").textContent = `Perfect! Puzzle solved in ${SUD.moves} moves.`; sudDraw();
+}
+$("sudNew").onclick = sudStart; $("sudCheck").onclick = sudCheck; $("sudNext").onclick = sudStart;
+$("sudHint").onclick = () => {
+  if (SUD.won) return; const N = SUD.size;
+  const blanks = SUD.board.map((v, i) => v == null ? i : -1).filter(i => i >= 0);
+  if (!blanks.length) { $("sudMsg").textContent = "No empty cells left. Press Check."; return; }
+  const ok = blanks.filter(i => !sudConflict(i, SUD.solution[Math.floor(i / N)][i % N]));
+  if (!ok.length) { $("sudMsg").textContent = "A hint would clash with something you placed. Check your last moves."; return; }
+  const i = ok[Math.random() * ok.length | 0]; SUD.board[i] = SUD.solution[Math.floor(i / N)][i % N]; SUD.moves++; SUD.selected = -1; $("sudMsg").textContent = `Hint placed: ${ATTRIBUTES[SUD.board[i]].label}.`; sudDraw();
+};
+document.querySelectorAll("#sudSizes .btn").forEach(b => b.onclick = () => {
+  SUD.size = +b.dataset.n; SUD.best = +localStorage.getItem("sudBest" + SUD.size) || 0; SUD.level = sudLevelOf(SUD.size);
+  try { localStorage.setItem("sudSize", SUD.size); } catch (e) {} sudStart();
+});
+
+
+/* ---------- Suit Memory Grid ---------- */
+const MEM = { target: [], picks: [], level: 6, round: 0, score: 0, lock: false };
+
+function memPool() {
+  return shuffle(SUITS.filter(s => s.items && s.items.length));
+}
+
+function memStart(level) {
+  if (level) MEM.level = level;
+  MEM.round = 0;
+  MEM.score = 0;
+  memNext();
+}
+
+async function memNext() {
+  if (MEM.round >= 5) {
+    $("memStage").innerHTML = "";
+    $("memInfo").textContent = "Round complete";
+    $("memMsg").innerHTML = `You cleared <b>${MEM.score}/5</b> boards. <button class="btn primary" id="memAgain">Play again</button>`;
+    $("memAgain").onclick = () => memStart();
+    return;
+  }
+
+  const count = MEM.level;
+  const pool = memPool();
+  const targets = pool.slice(0, count);
+  const decoyCount = Math.max(6, count);
+  const decoys = pool.slice(count, count + decoyCount);
+
+  MEM.target = targets;
+  MEM.picks = [];
+  MEM.lock = true;
+
+  $("memInfo").textContent = `Round ${MEM.round + 1} of 5 · Memorize ${count} suits`;
+  $("memMsg").textContent = "Get ready…";
+
+  $("memStage").innerHTML = targets.map(s => `
+    <div class="opt" style="cursor:default">
+      <img src="${THUMB + encodeURIComponent(s.id)}.png" alt="" style="width:90px;height:90px">
+      <small>${esc(s.name)}</small>
+    </div>
+  `).join("");
+
+  await new Promise(r => setTimeout(r, 2800));
+
+  const choices = shuffle([...targets, ...shuffle(decoys).slice(0, decoyCount)]);
+
+  $("memStage").innerHTML = choices.map((s, i) => `
+    <button class="opt" data-i="${i}">
+      <img src="${THUMB + encodeURIComponent(s.id)}.png" alt="" style="width:90px;height:90px">
+    </button>
+  `).join("");
+
+  $("memStage").querySelectorAll("button").forEach(btn => {
+    btn.onclick = () => {
+      if (MEM.lock) return;
+      const suit = choices[+btn.dataset.i];
+
+      if (MEM.target.includes(suit)) {
+        if (MEM.picks.includes(suit)) return;
+        MEM.picks.push(suit);
+        btn.classList.add("good");
+      } else {
+        MEM.lock = true;
+        btn.classList.add("bad");
+        $("memMsg").textContent = "That suit was not in the study set.";
+        MEM.round++;
+        setTimeout(memNext, 1200);
+        return;
+      }
+
+      if (MEM.picks.length === MEM.target.length) {
+        MEM.score++;
+        MEM.round++;
+        MEM.lock = true;
+        $("memMsg").textContent = "Perfect! Loading the next board…";
+        setTimeout(memNext, 900);
+      }
+    };
+  });
+
+  MEM.lock = false;
+  $("memMsg").textContent = `Find all ${MEM.target.length} suits`;
+}
+
+document.querySelectorAll("#g-memory [data-level]").forEach(btn => {
+  btn.onclick = () => memStart(+btn.dataset.level);
+});
+
+/* ---------- Category Collector ---------- */
+const CAT = { round: 0, score: 0, lock: false };
+
+function catStart() {
+  CAT.round = 0;
+  CAT.score = 0;
+  catNext();
+}
+
+function catNext() {
+  if (CAT.round >= 10) {
+    $("catSuit").innerHTML = "";
+    $("catOpts").innerHTML = `<button class="btn primary" id="catAgain">Play again</button>`;
+    $("catAgain").onclick = catStart;
+    $("catMsg").textContent = `Done! ${CAT.score}/10`;
+    return;
+  }
+
+  const suit = SUITS[Math.random() * SUITS.length | 0];
+  const correct = catName(suit.cat);
+  const wrongCats = shuffle(Object.values(CATS).filter(c => c !== correct)).slice(0, 3);
+  const options = shuffle([correct, ...wrongCats]);
+
+  CAT.lock = false;
+
+  $("catSuit").innerHTML = `
+    <div class="opt" style="cursor:default;width:180px">
+      <img src="${THUMB + encodeURIComponent(suit.id)}.png" alt="" style="width:140px;height:140px">
+    </div>
+  `;
+
+  $("catOpts").innerHTML = options.map((c, i) => `
+    <button class="btn" data-i="${i}">${esc(c)}</button>
+  `).join("");
+
+  $("catOpts").querySelectorAll("button").forEach(btn => {
+    btn.onclick = () => {
+      if (CAT.lock) return;
+      CAT.lock = true;
+
+      const picked = options[+btn.dataset.i];
+      const ok = picked === correct;
+      if (ok) CAT.score++;
+
+      btn.classList.add(ok ? "good" : "bad");
+      $("catOpts").querySelectorAll("button").forEach(b => {
+        if (b.textContent === correct) b.classList.add("good");
+      });
+
+      $("catMsg").textContent = `${ok ? "✓" : "✗"} ${suit.name} is ${correct}`;
+      CAT.round++;
+      setTimeout(catNext, 1100);
+    };
+  });
+
+  $("catMsg").textContent = `Round ${CAT.round + 1} of 10`;
+}
+
+$("catNew").onclick = catStart;
+
+
+const GAMES = [["swipe", "Suit Swipe", swipeStart], ["nikkidle", "Nikkidle", () => ndStart(true)], ["match", "Flip & Match", null], ["match3", "Currency Crush", () => m3Level(M3.lvl)], ["mahjong", "Mahjong", mjStart], ["sort", "Wardrobe Sort", wsStart, 1], ["missing", "Missing Piece", mpStart, 1], ["suitsort", "Suit Item Sort", ssStart, 1], ["words", "Word Wheel", wdStart, 1], ["shadow", "Which Suit?", shStart, 1], ["duel", "Suit Duel", duStart], ["slide", "Slide Puzzle", () => slStart()], ["gridlock", "Wardrobe Gridlock", glStart, 1], ["sudoku", "Attribute Sudoku", sudStart, 1], ["hang", "Guess the Item", hgStart, 1], ["catch", "Type Catcher", () => { $("ctMsg").textContent = "Drag or move the mouse to steer. Press Start!"; ctHud(); }, 1], ["memory", "Suit Memory Grid", () => memStart()], ["category", "Category Collector", catStart, 1]];
+const started = {};
+function openGame(id) {
+  document.querySelectorAll(".game").forEach(g => g.classList.toggle("on", g.id === "g-" + id));
+  document.querySelectorAll("#tabs .btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === id));
+  const g = GAMES.find(x => x[0] === id);
+  const st = $("status");
+  if (g[3] && ITEMS.length < 50) { st.hidden = false; st.textContent = "This game needs the item data (data/ln.dat). It couldn't be loaded."; return history.replaceState(null, "", "#" + id); }
+  st.hidden = true;
+  if (g[2] && !started[id]) { started[id] = true; g[2](); }
+  history.replaceState(null, "", "#" + id);
+}
+$("tabs").innerHTML = GAMES.map(g => `<button class="btn" data-g="${g[0]}">${g[1]}</button>`).join("");
+$("tabs").querySelectorAll(".btn").forEach(b => b.onclick = () => openGame(b.dataset.g));
+
+(async function boot() {
+  try {
+    const ORDER = ["ln", "cn", "tw", "jp", "vn"];
+    const [sd, ...srv] = await Promise.allSettled([loadDat(), ...ORDER.map(k => loadDat(`./data/${k}.dat`))]);
+    if (sd.status !== "fulfilled") throw sd.reason;
+    const dat = sd.value, info = {};
+    ORDER.forEach((k, i) => {   
+      const rows = (srv[i].status === "fulfilled" && srv[i].value.sheets && srv[i].value.sheets.Clothes) || [], hidden = new Set();
+      rows.forEach(r => { if (["1", "true", "yes"].includes(fld(r, "hidden").toLowerCase())) hidden.add(fld(r, "id")); });
+      info[k] = { rows, hidden };
+    });
+    const seen = new Set(); SUITS = [];
+    [...ORDER, ...Object.keys(dat.servers)].filter((k, n, a) => a.indexOf(k) === n && dat.servers[k]).forEach(sid => {
+      const hid = info[sid] ? info[sid].hidden : new Set();
+      ((dat.servers[sid] || {}).suits || []).forEach(x => {
+        const id = String(x.suit_id || "");
+        if (!id || seen.has(id) || !(x.item_ids || []).length) return;
+        if (Object.values((x.achievement && x.achievement.clothes) || {}).some(v => hid.has(String(v).trim()))) return;
+        seen.add(id);
+        SUITS.push({ id, name: x.name || "Unknown Suit", items: x.item_ids, cat: String(x.achievement && x.achievement.genre != null ? x.achievement.genre : ""), order: SUITS.length, srv: sid });
+      });
+    });
+    const have = new Set();
+    ORDER.forEach(k => info[k].rows.forEach(r => {
+      const id = fld(r, "id"), nm = fld(r, "enname", "name", "itemname"), ic = legacyIcon(id);
+      if (!id || have.has(id) || info[k].hidden.has(id) || !nm || !ic) return;
+      have.add(id); const it = { id, name: nm, icon: ic, type: typeOf(id), attrs: Object.fromEntries(ATTRIBUTES.map(a => [a.key, Number(fld(r, a.key)) || 0])) }; ITEMS.push(it); IMAP.set(id, it);
+    }));
+    const set = new Set(ITEMS.map(i => i.icon));
+    if (!set.size) SUITS.forEach(x => x.items.forEach(id => { const k = legacyIcon(id); if (k) set.add(k); }));
+    ICONS = [...set];
+    $("status").hidden = true;
+    const hash = location.hash.slice(1);
+    openGame(GAMES.some(g => g[0] === hash) ? hash : "nikkidle");
+  } catch (e) {
+    console.error(e);
+    $("status").textContent = "Couldn't load suit data: " + e.message + ". Make sure games.html sits next to the data/ folder.";
+  }
+})();
+</script>
+</body>
+</html>

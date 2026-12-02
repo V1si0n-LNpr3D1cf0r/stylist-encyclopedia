@@ -124,6 +124,15 @@ body.dark .btn.danger{color:#ff9d8d}
 .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent2);font-size:.68rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
 .badge.off,.badge.need{background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted)}
 .badge.tag{background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold)}
+.suit-progress{margin-top:6px}
+.suit-progress-bar{height:6px;border-radius:999px;background:color-mix(in srgb,var(--muted) 20%,transparent);overflow:hidden}
+.suit-progress-bar>i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.suit-progress.complete .suit-progress-bar>i{background:#3f9a5c}
+.suit-progress small{display:flex;justify-content:space-between;gap:6px;margin-top:4px;font-size:.72rem;font-weight:700;color:var(--muted)}
+.suit-progress.complete small{color:#2e7d4a}
+#backupReminder{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:min(560px,calc(100vw - 24px));padding:12px 14px;border-radius:14px;background:var(--panel,#fff);color:var(--ink,#333);border:1px solid var(--line,#e6d5dc);box-shadow:0 8px 28px rgba(0,0,0,.18);font-size:.85rem}
+#backupReminder[hidden]{display:none}
+#backupReminder b{font-weight:800}
 .card{position:relative;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--panel2);box-shadow:var(--shadow-sm);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
 .card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--border-strong)}
 .card-img{aspect-ratio:1/1;width:100%;object-fit:cover;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,var(--bg2)),var(--bg2))}
@@ -813,6 +822,7 @@ body.dark .btn.danger{color:#ff9d8d}
     object-fit: contain;
   }
 
+  /* Checklist header */
   .suit-gallery-checklist-head {
     display: flex;
     flex-wrap: wrap;
@@ -827,6 +837,7 @@ body.dark .btn.danger{color:#ff9d8d}
     box-sizing: border-box;
   }
 
+  /* Item rows */
   .suit-gallery-item-row {
     display: grid;
     grid-template-columns: 52px minmax(0, 1fr);
@@ -901,7 +912,7 @@ body.dark .btn.danger{color:#ff9d8d}
       <div class="eyebrow">Love Nikki • Fan-made database</div>
       <h2>Your wardrobe, organized.</h2>
     </div>
-    <a href="board.html">Community Board</a>
+    <a href="board.html">Community Board</a> · <a href="games.html">Stylist Encyclopedia Games</a>
     <div class="app-announcement">
 
   <div class="app-announcement-text">
@@ -1266,6 +1277,31 @@ body.dark .btn.danger{color:#ff9d8d}
       <option value="31">Secret Hall</option>
       <option value="32">Yue Charm</option>
       <option value="33">Chronicles of Time</option>
+    </select>
+
+    <select
+      class="field"
+      id="suitGalleryOwnership"
+      onchange="filterSuitGallery()"
+      aria-label="Filter by collection progress"
+      style="min-width:170px;"
+    >
+      <option value="">All progress</option>
+      <option value="complete">Complete</option>
+      <option value="progress">In progress</option>
+      <option value="none">Not started</option>
+    </select>
+
+    <select
+      class="field"
+      id="suitGallerySort"
+      onchange="filterSuitGallery()"
+      aria-label="Sort suits"
+      style="min-width:190px;"
+    >
+      <option value="">Default order</option>
+      <option value="closest">Closest to completion</option>
+      <option value="mostowned">Most pieces owned</option>
     </select>
   </div>
 
@@ -1782,7 +1818,7 @@ const response = await fetch(`./data/${server}.dat`);
     OFFLINE_DATA_CACHE[server] = data;
     return data;
 }
-function saveOwned(){try{localStorage.setItem(ownedKey(ownedServerId),JSON.stringify([...state.owned]))}catch(e){}updateOwnedUI()}
+function saveOwned(){try{localStorage.setItem(ownedKey(ownedServerId),JSON.stringify([...state.owned]))}catch(e){}updateOwnedUI();noteOwnedChange();refreshSuitGalleryProgress()}
 function keyFor(item){return String(item.internal_id||item.id||"")}
 function isOwned(item){return item.internal_id?state.owned.has(String(item.internal_id)):state.owned.has(String(item.id))}
 function toggleOwned(item){
@@ -1798,6 +1834,58 @@ function toggleOwned(item){
   renderItems();
   renderCloset();
 }
+/* ---- Backup reminder ---- */
+const BACKUP_KEYS = { changes: "lnos.changesSinceBackup", snooze: "lnos.backupSnoozeAt", last: "lnos.lastBackup" };
+const BACKUP_THRESHOLD = 20;   // changes before the first reminder
+const BACKUP_REPEAT = 40;      // extra changes before re-asking after "Later"
+function backupGet(key) { try { return Number(localStorage.getItem(key)) || 0; } catch (e) { return 0; } }
+function backupSet(key, v) { try { localStorage.setItem(key, String(v)); } catch (e) {} }
+
+function noteOwnedChange() {
+  backupSet(BACKUP_KEYS.changes, backupGet(BACKUP_KEYS.changes) + 1);
+  maybeShowBackupReminder();
+}
+
+function markBackupDone() {
+  backupSet(BACKUP_KEYS.changes, 0);
+  backupSet(BACKUP_KEYS.snooze, 0);
+  backupSet(BACKUP_KEYS.last, Date.now());
+  const el = document.getElementById("backupReminder");
+  if (el) el.hidden = true;
+}
+
+function maybeShowBackupReminder() {
+  const changes = backupGet(BACKUP_KEYS.changes);
+  const snooze = backupGet(BACKUP_KEYS.snooze);
+  if (changes < BACKUP_THRESHOLD || changes - snooze < (snooze ? BACKUP_REPEAT : BACKUP_THRESHOLD)) return;
+  if (!state.owned || state.owned.size < 5) return;
+
+  let el = document.getElementById("backupReminder");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "backupReminder";
+    el.setAttribute("role", "status");
+    el.innerHTML = `
+      <span id="backupReminderText"></span>
+      <button type="button" class="btn primary" id="backupReminderExport">Export backup</button>
+      <button type="button" class="btn" id="backupReminderLater">Later</button>`;
+    document.body.appendChild(el);
+    document.getElementById("backupReminderExport").onclick = () => {
+      const b = document.getElementById("exportBtn");
+      if (b) b.click();
+    };
+    document.getElementById("backupReminderLater").onclick = () => {
+      backupSet(BACKUP_KEYS.snooze, backupGet(BACKUP_KEYS.changes));
+      el.hidden = true;
+    };
+  }
+  const last = backupGet(BACKUP_KEYS.last);
+  const when = last ? `Your last backup was ${new Date(last).toLocaleDateString()}.` : "You haven't backed up yet.";
+  document.getElementById("backupReminderText").innerHTML =
+    `<b>Back up your wardrobe?</b> Your list is only stored in this browser. ${when}`;
+  el.hidden = false;
+}
+
 function updateOwnedUI() {
   const total = state.items.length;
   const count = state.items.reduce(
@@ -2408,6 +2496,7 @@ document.getElementById("exportBtn").onclick = () => {
   a.download = "love-nikki-owned.json";
   a.click();
   URL.revokeObjectURL(a.href);
+  markBackupDone();
 };
 document.getElementById("importBtn").onclick=()=>document.getElementById("fileInput").click();
 document.getElementById("fileInput").onchange=async e=>{
@@ -3550,25 +3639,99 @@ async function loadSuitGallery() {
 }
 
 function filterSuitGallery() {
+  applySuitGalleryFilters(false);
+}
+
+function applySuitGalleryFilters(keepPage) {
   const q = (document.getElementById('suitGallerySearch').value || '')
     .toLowerCase()
     .trim();
 
   const category = document.getElementById('suitGalleryCategory').value;
+  const ownership = (document.getElementById('suitGalleryOwnership') || {}).value || '';
+  const sort = (document.getElementById('suitGallerySort') || {}).value || '';
 
-  state.suitGallery.page = 1;
+  if (!keepPage) state.suitGallery.page = 1;
 
-  state.suitGallery.filtered = state.suitGallery.suits.filter(s => {
+  const progress = new Map();
+  const progOf = s => {
+    if (!progress.has(s)) progress.set(s, suitProgress(s));
+    return progress.get(s);
+  };
+
+  let list = state.suitGallery.suits.filter(s => {
     const matchesSearch =
       !q || String(s.name || '').toLowerCase().includes(q);
 
     const matchesCategory =
       !category || String(s.category || '').trim() === category;
 
-    return matchesSearch && matchesCategory;
+    let matchesOwnership = true;
+    if (ownership) {
+      const p = progOf(s);
+      if (!p.total) matchesOwnership = false;
+      else if (ownership === 'complete') matchesOwnership = p.owned === p.total;
+      else if (ownership === 'progress') matchesOwnership = p.owned > 0 && p.owned < p.total;
+      else if (ownership === 'none') matchesOwnership = p.owned === 0;
+    }
+
+    return matchesSearch && matchesCategory && matchesOwnership;
   });
 
+  if (sort === 'closest') {
+    // Unfinished suits first, fewest missing pieces on top; ties go to the one with more owned.
+    list = list
+      .filter(s => { const p = progOf(s); return p.total && p.owned < p.total; })
+      .sort((a, b) => {
+        const pa = progOf(a), pb = progOf(b);
+        const ma = pa.total - pa.owned, mb = pb.total - pb.owned;
+        if ((pa.owned === 0) !== (pb.owned === 0)) return pa.owned === 0 ? 1 : -1;
+        return ma - mb || pb.owned - pa.owned;
+      });
+  } else if (sort === 'mostowned') {
+    list = list.slice().sort((a, b) => progOf(b).owned - progOf(a).owned);
+  }
+
+  state.suitGallery.filtered = list;
   renderSuitGallery();
+}
+
+function refreshSuitGalleryProgress() {
+  if (!state.suitGallery || !state.suitGallery.loaded) return;
+  if (!document.getElementById('suitGalleryResults')) return;
+  applySuitGalleryFilters(true);
+}
+
+let _suitItemIndex = null, _suitItemIndexRef = null, _suitItemIndexLen = -1;
+function suitItemIndex() {
+  if (_suitItemIndex && _suitItemIndexRef === state.items && _suitItemIndexLen === state.items.length) return _suitItemIndex;
+  const map = new Map();
+  state.items.forEach(item => {
+    [item.internal_id, item.scorer_id, item.id].forEach(v => {
+      if (v === undefined || v === null || v === "") return;
+      const k = String(v);
+      if (!map.has(k)) map.set(k, item);
+    });
+  });
+  _suitItemIndex = map; _suitItemIndexRef = state.items; _suitItemIndexLen = state.items.length;
+  return map;
+}
+
+function suitProgress(suit) {
+  const index = suitItemIndex();
+  const seen = new Set();
+  let owned = 0, total = 0;
+  const missing = [];
+  (suit.item_ids || []).forEach(rawId => {
+    const item = index.get(String(rawId));
+    if (!item) return; // not in current wardrobe data
+    const key = String(item.internal_id || item.id);
+    if (seen.has(key)) return;
+    seen.add(key);
+    total++;
+    if (isOwned(item)) owned++; else missing.push(item);
+  });
+  return { owned, total, missing, pct: total ? owned / total : 0 };
 }
 
 function renderSuitGallery() {
@@ -3599,6 +3762,12 @@ function renderSuitGallery() {
   container.className = 'grid';
   container.innerHTML = pageSuits.map(suit => {
     const thumbUrl = suitGalleryThumbUrl(suit);
+    const prog = suitProgress(suit);
+    const progressHtml = prog.total ? `
+          <div class="suit-progress ${prog.owned === prog.total ? "complete" : ""}">
+            <div class="suit-progress-bar"><i style="width:${(prog.pct * 100).toFixed(0)}%"></i></div>
+            <small><span>${prog.owned}/${prog.total} owned</span><span>${prog.owned === prog.total ? "✓ Complete" : (prog.total - prog.owned) + " missing"}</span></small>
+          </div>` : "";
 
     return `
       <article class="card">
@@ -3615,6 +3784,7 @@ function renderSuitGallery() {
           <div class="badges">
             ${suit.variants && suit.variants.length ? `<span class="badge">${suit.variants.length} variants</span>` : ""}
           </div>
+          ${progressHtml}
         </div>
       </article>
     `;
@@ -4019,6 +4189,7 @@ async function boot() {
   ]);
 
   updateOwnedUI();
+  refreshSuitGalleryProgress();
 
   if (state.view === "closet") {
     renderCloset();
@@ -4515,6 +4686,11 @@ if (typeof module !== 'undefined') module.exports = Engine;
 
   var useAll = false;
   var wardUnresolved = 0;
+  /* Resolve every stored id to the canonical internal_id of a real item.
+     The previous version UNIONed the display id ("hair1", "accessory484")
+     into the same Set as the numeric internal_id.  Each of those aliases is
+     a separate Set entry, so the Scorer's "owned.size" counted identifiers
+     instead of items and drifted above My Wardrobe, which counts items. */
   function siteOwnedIds() {
     var raw = [];
     try { raw = JSON.parse(localStorage.getItem('lnOwned:' + server) || '[]'); } catch (e) { raw = []; }
@@ -4854,9 +5030,11 @@ function bindStageFields() {
     var lnk = ev.target.closest('.item-name-link');
     if (lnk) {
       var key = lnk.getAttribute('data-open');
+      // Prefer the full wardrobe item (matching by canonical internal_id / scorer_id)
       var wardrobeItem = typeof state !== 'undefined' && state.items
         ? state.items.find(function(i){ return String(i.internal_id || i.scorer_id || i.id) === String(key); })
         : null;
+      // Fallback to the scorer's own item if no wardrobe match exists
       var scorerItem = db.clothes.find(function(c){return String(c.id)===String(key);});
       var item = wardrobeItem || scorerItem;
       if (item) openItem(item);
