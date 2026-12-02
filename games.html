@@ -1158,8 +1158,6 @@ document.querySelectorAll("#sudSizes .btn").forEach(b => b.onclick = () => {
   try { localStorage.setItem("sudSize", SUD.size); } catch (e) {} sudStart();
 });
 
-
-/* ---------- Suit Memory Grid ---------- */
 const MEM = { target: [], picks: [], level: 6, round: 0, score: 0, lock: false };
 
 function memPool() {
@@ -1248,7 +1246,6 @@ document.querySelectorAll("#g-memory [data-level]").forEach(btn => {
   btn.onclick = () => memStart(+btn.dataset.level);
 });
 
-/* ---------- Category Collector ---------- */
 const CAT = { round: 0, score: 0, lock: false };
 
 function catStart() {
