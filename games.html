@@ -1036,7 +1036,6 @@ function glCanMove(piece, dir) {
   if (GL.won || (piece.axis === "h" && !["left", "right"].includes(dir)) || (piece.axis === "v" && !["up", "down"].includes(dir))) return false;
   const delta = ({ left: [0, -1], right: [0, 1], up: [-1, 0], down: [1, 0] })[dir];
   const nr = piece.row + delta[0], nc = piece.col + delta[1];
-  if (piece.target && dir === "right" && piece.col + piece.len === 6) return true;
   if (nr < 0 || nc < 0 || nr + (piece.axis === "v" ? piece.len : 1) > 6 || nc + (piece.axis === "h" ? piece.len : 1) > 6) return false;
   const occupied = new Set(GL.pieces.filter(p => p !== piece).flatMap(p => glCells(p).map(([r,c]) => r + "," + c)));
   return glCells({ ...piece, row: nr, col: nc }).every(([r,c]) => !occupied.has(r + "," + c));
@@ -1053,12 +1052,27 @@ function glDraw() {
 }
 function glMove(dir) {
   if (GL.won) return;
-  const p = GL.pieces.find(x => x.id === GL.selected); if (!p || !glCanMove(p, dir)) return;
-  if (p.target && dir === "right" && p.col + p.len === 6) {
-    GL.won = true; if (!GL.best || GL.moves + 1 < GL.best) { GL.best = GL.moves + 1; localStorage.setItem("glBest", GL.best); }
-    GL.moves++; GL.level++; localStorage.setItem("glLevel", GL.level); glDraw(); return;
+  const p = GL.pieces.find(x => x.id === GL.selected);
+  if (!p || !glCanMove(p, dir)) return;
+
+  const d = ({ left: [0, -1], right: [0, 1], up: [-1, 0], down: [1, 0] })[dir];
+  p.row += d[0];
+  p.col += d[1];
+  GL.moves++;
+
+  if (p.target && p.axis === "h" && p.col + p.len === 6) {
+    GL.won = true;
+
+    if (!GL.best || GL.moves < GL.best) {
+      GL.best = GL.moves;
+      localStorage.setItem("glBest", GL.best);
+    }
+
+    GL.level++;
+    localStorage.setItem("glLevel", GL.level);
   }
-  const d = ({ left: [0, -1], right: [0, 1], up: [-1, 0], down: [1, 0] })[dir]; p.row += d[0]; p.col += d[1]; GL.moves++; glDraw();
+
+  glDraw();
 }
 ["Up", "Down", "Left", "Right"].forEach(d => $("gl" + d).onclick = () => glMove(d.toLowerCase()));
 $("glNew").onclick = glStart; $("glNext").onclick = glStart;

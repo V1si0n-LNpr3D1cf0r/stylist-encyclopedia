@@ -910,7 +910,6 @@ body.dark .btn.danger{color:#ff9d8d}
       <div class="eyebrow">Love Nikki • Fan-made database</div>
       <h2>Your wardrobe, organized.</h2>
     </div>
-    <a href="board.html">Tap here for Community Board</a> · <a href="games.html">Tap here for Stylist Encyclopedia Games</a>
     <div class="app-announcement">
 
   <div class="app-announcement-text">
@@ -942,8 +941,17 @@ body.dark .btn.danger{color:#ff9d8d}
   <div class="panel-title">
     <div><h3>Quick start</h3></div>
   </div>
-
   <div class="stage-grid" id="quickStartGrid">
+    <div class="quick-start-card" data-action="community">
+      <b>Community Board</b>
+      <small>Needs friends or guild? Post your ID for friendlist or Guild for recruitment!</small>
+    </div>
+
+    <div class="quick-start-card" data-action="games">
+      <b>Stylist Encyclopedia Games</b>
+      <small>Bored? Check out the my LN-themed fan-made games!</small>
+    </div>
+
     <button
       class="stage-card quick-start-card"
       type="button"
@@ -1991,6 +1999,16 @@ document.getElementById('quickStartGrid')?.addEventListener('click', (e) => {
 
   const action = card.getAttribute('data-action');
   if (!action) return;
+
+  if (action == 'community') {
+    window.location.href = 'board.html';
+    return;
+  }
+
+  if (action == 'games') {
+    window.location.href = 'games.html';
+    return;
+  }
 
   const actionToView = {
   scorer: 'scorer',
