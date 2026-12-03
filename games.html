@@ -199,6 +199,10 @@ body.dark .tile.blocked{filter:brightness(.55)}
 .soko-cell.player img{filter:drop-shadow(0 0 4px var(--accent))}
 .soko-pad{display:grid;grid-template-columns:repeat(3,58px);gap:6px;justify-content:center;margin-top:10px}
 .soko-pad .btn{min-height:48px;padding:0}
+.soko-cell.box{background:color-mix(in srgb,var(--warn) 25%,var(--panel));border-color:var(--warn)}
+.soko-cell.box.goal{background:color-mix(in srgb,var(--good) 30%,var(--panel));border-color:var(--good)}
+.soko-me{display:grid;place-items:center;width:68%;height:68%;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;box-shadow:0 0 8px var(--accent)}
+.diff-cell.miss{background:color-mix(in srgb,var(--warn) 25%,var(--panel));border-style:dashed}
 .diff-grids{display:grid;gap:14px;justify-content:center;margin:10px 0}
 @media(min-width:640px){.diff-grids{grid-template-columns:repeat(2,minmax(0,320px))}}
 .diff-label{font-size:.8rem;font-weight:800;color:var(--muted);text-align:center;margin-bottom:5px}
@@ -410,7 +414,7 @@ body.dark .tile.blocked{filter:brightness(.55)}
 
   <section class="game" id="g-uno"><div class="panel center">
     <h2>Attribute Equation</h2>
-    <p class="muted">Use the Scorer values to solve each little equation. Find the item whose two-attribute total matches the answer.</p>
+    <p class="muted">Solve the equation using the Scorer values. Exactly one item matches. Equations get harder as you go.</p>
     <div class="ng-stat"><span id="eqRound">Round 1 / 10</span><span id="eqScore">Score: 0</span><span id="eqBest">Best: 0</span></div>
     <div id="eqClue" class="panel" style="max-width:480px;margin:8px auto"></div>
     <div id="eqOptions" class="newgame-grid"></div>
@@ -421,7 +425,7 @@ body.dark .tile.blocked{filter:brightness(.55)}
     <section class="game" id="g-flow">
     <div class="panel center">
       <h2>Icon Flow</h2>
-      <p class="muted">Drag from one icon to its matching pair. Connect every pair without crossing paths.</p>
+      <p class="muted">Drag from each icon to its matching twin. Connect every pair AND fill every box. Crossing another path cuts it. Each level gets bigger.</p>
       <div id="flowInfo" class="muted" style="font-weight:700"></div>
       <div id="flowBoard" aria-label="Icon Flow board"></div>
       <div id="flowMsg" style="font-weight:700;min-height:1.5em"></div>
@@ -442,14 +446,14 @@ body.dark .tile.blocked{filter:brightness(.55)}
         <button class="btn" id="sokoDown" aria-label="Move down">↓</button>
         <button class="btn" id="sokoRight" aria-label="Move right">→</button>
       </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="sokoRestart">Restart level</button><button class="btn primary" id="sokoNext" hidden>Next level →</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="sokoUndo">Undo</button><button class="btn" id="sokoRestart">Restart level</button><button class="btn primary" id="sokoNext" hidden>Next level →</button></div>
     </div>
   </section>
 
   <section class="game" id="g-difference">
     <div class="panel center">
       <h2>Spot the Difference</h2>
-      <p class="muted">One item icon changed between the two wardrobes. Tap it in either grid.</p>
+      <p class="muted">Some icons changed between the two wardrobes. Tap every difference in either grid. 3 misses end the round.</p>
       <div id="diffInfo" class="muted" style="font-weight:700"></div>
       <div class="diff-grids">
         <div><div class="diff-label">Wardrobe A</div><div id="diffA" class="diff-grid"></div></div>
@@ -1685,7 +1689,7 @@ $("vnCheck").onclick = () => {
 };
 $("vnNew").onclick = vnStart;
 
-const HUB = { swipe: ["", "Quick"], nikkidle: ["", "Guess"], match: ["", "Memory"], match3: ["", "Arcade"], mahjong: ["", "Puzzle"], sort: ["", "Quick"], missing: ["", "Guess"], suitsort: ["", "Quick"], words: ["", "Puzzle"], shadow: ["", "Guess"], duel: ["", "Quick"], slide: ["", "Puzzle"], gridlock: ["", "Puzzle"], sudoku: ["", "Puzzle"], hang: ["", "Guess"], catch: ["", "Arcade"], memory: ["", "Memory"], category: ["", "Puzzle"], conn: ["", "Puzzle"], heart: ["", "Arcade"], venn: ["", "Puzzle"], ladder: ["", "Puzzle"], bingo: ["", "Quick"], odd: ["", "Guess"], puzzle: ["", "Puzzle"], solitaire: ["", "Puzzle"], tower: ["", "Arcade"], alchemy: ["", "Puzzle"], uno: ["", "Puzzle"], circuit: ["", "Puzzle"], hunt: ["", "Puzzle"] };
+const HUB = { swipe: ["", "Quick"], nikkidle: ["", "Guess"], match: ["", "Memory"], match3: ["", "Arcade"], mahjong: ["", "Puzzle"], sort: ["", "Quick"], missing: ["", "Guess"], suitsort: ["", "Quick"], words: ["", "Puzzle"], shadow: ["", "Guess"], duel: ["", "Quick"], slide: ["", "Puzzle"], gridlock: ["", "Puzzle"], sudoku: ["", "Puzzle"], hang: ["", "Guess"], catch: ["", "Arcade"], memory: ["", "Memory"], category: ["", "Puzzle"], conn: ["", "Puzzle"], heart: ["", "Arcade"], venn: ["", "Puzzle"], ladder: ["", "Puzzle"], bingo: ["", "Quick"], odd: ["", "Guess"], puzzle: ["", "Puzzle"], solitaire: ["", "Puzzle"], tower: ["", "Arcade"], alchemy: ["", "Puzzle"], uno: ["", "Puzzle"], circuit: ["", "Puzzle"], hunt: ["", "Puzzle"] , flow: ["", "Puzzle"], sokoban: ["", "Puzzle"], difference: ["", "Quick"]};
 const HUB_CATS = ["All", "Puzzle", "Guess", "Arcade", "Quick", "Memory"];
 let hubCat = "All";
 const lsList = k => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch (e) { return []; } };
@@ -1918,155 +1922,176 @@ function dedNext(){
 function dedDraw(){$("dedRound").textContent=`Puzzle ${Math.min(DED.round+1,10)} / 10`;$ ("dedScore").textContent=`Solved: ${DED.score}`;$("dedBest").textContent=`Best: ${DED.best}`;$("dedOptions").innerHTML=DED.options.map((it,i)=>`<button class="ng-card" data-i="${i}" ${DED.lock?"disabled":""}><img src="${iconUrl(it.icon)}" alt=""><b>${esc(it.name)}</b><small>${it.rar}★ · ${esc(it.type)}</small></button>`).join("");$("dedOptions").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(DED.lock)return;DED.lock=true;const it=DED.options[+b.dataset.i],ok=it.id===DED.answer.id;if(ok)DED.score++;b.classList.add(ok?"good":"bad");$("dedMsg").textContent=ok?"Correct! Every clue fits this item.":`Not quite! The answer was ${DED.answer.name}.`;DED.round++;setTimeout(dedNext,1100);});}
 $("dedNew").onclick=dedStart;
 
-const EQ={round:0,score:0,best:+localStorage.getItem("eqBest")||0,options:[],answer:null,lock:true};
-function eqStart(){Object.assign(EQ,{round:0,score:0,lock:false});eqNext();}
+const EQ={round:0,score:0,streak:0,best:+localStorage.getItem("eqBest")||0,options:[],answer:null,lock:true,attrs:[],ops:[],value:0};
+const eqVal=it=>EQ.attrs.reduce((t,a,i)=>t+EQ.ops[i]*(it.attrs?.[a.key]||0),0);
+function eqStart(){Object.assign(EQ,{round:0,score:0,streak:0,lock:false});eqNext();}
 function eqNext(){
  if(EQ.round>=10){EQ.lock=true;EQ.best=Math.max(EQ.best,EQ.score);try{localStorage.setItem("eqBest",EQ.best)}catch(e){}$("eqMsg").innerHTML=`Equation set complete: ${EQ.score}/10. <button class="btn primary" id="eqAgain">Try again</button>`;$("eqAgain").onclick=eqStart;eqDraw();return;}
- const attrs=shuffle(ATTRIBUTES).slice(0,2),pool=shuffle(ITEMS.filter(i=>i.icon&&i.rar>0&&i.attrs));
- const target=pool[0],value=(target.attrs?.[attrs[0].key]||0)+(target.attrs?.[attrs[1].key]||0);
- EQ.answer=target;EQ.attrs=attrs;EQ.value=value;EQ.options=shuffle([target,...shuffle(pool.filter(i=>i.id!==target.id)).slice(0,8)]);EQ.lock=false;
- $("eqClue").innerHTML=`<b>${esc(attrs[0].label)} + ${esc(attrs[1].label)} = ${value}</b><p class="muted">Choose an item whose two Scorer values add up to ${value}.</p>`;$("eqMsg").textContent="Check the values carefully!";eqDraw();
+ const n=EQ.round<3?2:3,minus=EQ.round>=6,pool=ITEMS.filter(i=>i.icon&&i.attrs&&Object.values(i.attrs).some(v=>v>0));
+ for(let t=0;t<300;t++){
+  EQ.attrs=shuffle(ATTRIBUTES).slice(0,n);EQ.ops=EQ.attrs.map((_,i)=>i===n-1&&minus?-1:1);
+  const good=pool.filter(x=>EQ.attrs.every(a=>(x.attrs?.[a.key]||0)>0));   // no zero terms anywhere: a 0 made answers easy to spot or rule out
+  if(good.length<30)continue;
+  const ans=good[Math.random()*good.length|0],v=eqVal(ans);if(v<=0)continue;
+  const near=shuffle(good).filter(x=>x!==ans&&eqVal(x)!==v).sort((a,b)=>Math.abs(eqVal(a)-v)-Math.abs(eqVal(b)-v)).slice(0,12);   // near-miss totals, never equal to the answer
+  const dec=shuffle(near).slice(0,5);
+  if(dec.length<5)continue;
+  Object.assign(EQ,{answer:ans,value:v,options:shuffle([ans,...dec]),lock:false});break;
+ }
+ $("eqClue").innerHTML=`<b style="font-size:1.15rem">${EQ.attrs.map((a,i)=>(i?(EQ.ops[i]>0?" + ":" − "):"")+esc(a.label)).join("")} = ${EQ.value}</b><p class="muted">Pick the item whose values make this true.</p>`;
+ $("eqMsg").textContent="Check the values carefully!";eqDraw();
 }
-function eqDraw(){$("eqRound").textContent=`Round ${Math.min(EQ.round+1,10)} / 10`;$ ("eqScore").textContent=`Score: ${EQ.score}`;$("eqBest").textContent=`Best: ${EQ.best}`;$("eqOptions").innerHTML=EQ.options.map((it,i)=>`<button class="ng-card" data-i="${i}" ${EQ.lock?"disabled":""}><img src="${iconUrl(it.icon)}" alt=""><b>${esc(it.name)}</b><small>${esc(EQ.attrs?.[0].label||"")} ${it.attrs?.[EQ.attrs?.[0].key]||0} + ${esc(EQ.attrs?.[1].label||"")} ${it.attrs?.[EQ.attrs?.[1].key]||0}</small></button>`).join("");$("eqOptions").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(EQ.lock)return;EQ.lock=true;const it=EQ.options[+b.dataset.i],ok=(it.attrs?.[EQ.attrs[0].key]||0)+(it.attrs?.[EQ.attrs[1].key]||0)===EQ.value;if(ok)EQ.score++;b.classList.add(ok?"good":"bad");$("eqMsg").textContent=ok?"Exactly! The equation balances.":`Not quite. ${EQ.answer.name} is one correct answer.`;EQ.round++;setTimeout(eqNext,1050);});}
+function eqDraw(){
+ $("eqRound").textContent=`Round ${Math.min(EQ.round+1,10)} / 10`;$("eqScore").textContent=`Score: ${EQ.score}${EQ.streak>1?` · 🔥${EQ.streak}`:""}`;$("eqBest").textContent=`Best: ${EQ.best}`;
+ $("eqOptions").innerHTML=EQ.options.map((it,i)=>`<button class="ng-card" data-i="${i}" ${EQ.lock?"disabled":""}><img src="${iconUrl(it.icon)}" alt=""><b>${esc(it.name)}</b><small>${EQ.attrs.map((a,k)=>(k?(EQ.ops[k]>0?" + ":" − "):"")+esc(a.label)+" "+(it.attrs?.[a.key]||0)).join("")}</small></button>`).join("");
+ $("eqOptions").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  if(EQ.lock)return;EQ.lock=true;const it=EQ.options[+b.dataset.i],ok=eqVal(it)===EQ.value;
+  if(ok){EQ.score++;EQ.streak++;}else EQ.streak=0;
+  b.classList.add(ok?"good":"bad");
+  if(!ok)$("eqOptions").querySelectorAll("button").forEach((x,k)=>{if(EQ.options[k]===EQ.answer)x.classList.add("good");});
+  $("eqMsg").textContent=ok?"Exactly! The equation balances.":`Not quite: that adds up to ${eqVal(it)}, you needed ${EQ.value}.`;
+  EQ.round++;setTimeout(eqNext,ok?900:1700);
+ });
+}
 $("eqNew").onclick=eqStart;
 
-const FLOW={size:5,pairs:[],paths:{},active:null,busy:false};
+const FLOW={level:+localStorage.getItem("flowLevel")||1,size:5,pairs:[],paths:{},active:null,busy:true,icons:[],won:false};
 const FLOW_COLORS=["#e8749f","#7f8fe0","#4fae7d","#d99a3d","#9a6fd0","#4fb3c9","#d96a6a","#7fae4f"];
-function flowStart(){FLOW.size=5;FLOW.busy=true;FLOW.active=null;FLOW.paths={};$("flowMsg").textContent="Creating puzzle…";flowGenerate();}
-function flowGenerate(){
-  const size=FLOW.size,pairCount=4;
-  for(let attempt=0;attempt<100;attempt++){
-    const cells=[];for(let y=0;y<size;y++)for(let x=0;x<size;x++)cells.push({x,y});
-    const endpoints=shuffle(cells).slice(0,pairCount*2),pairs=[],occupied=new Set();
-    let ok=true;
-    for(let i=0;i<pairCount;i++){
-      const a=endpoints[i*2],b=endpoints[i*2+1],path=flowFindPath(a,b,occupied,size);
-      if(!path){ok=false;break;}
-      pairs.push({id:i,a,b,path});path.forEach(c=>occupied.add(c.x+","+c.y));
-    }
-    if(ok){FLOW.pairs=pairs;FLOW.paths={};FLOW.active=null;FLOW.busy=false;flowDraw();$("flowInfo").textContent=`Connect ${pairCount} matching pairs`;$("flowMsg").textContent="";return;}
-  }
-  FLOW.pairs=[];FLOW.busy=false;$("flowInfo").textContent="Could not create a puzzle. Try again.";flowDraw();
+const flowCfg=l=>({size:Math.min(7,5+Math.floor((l-1)/3)),pairs:Math.min(7,3+Math.ceil(l/2))});
+async function flowStart(){
+  const {size,pairs}=flowCfg(FLOW.level);Object.assign(FLOW,{size,busy:true,won:false,active:null,paths:{}});
+  $("flowNew").textContent="New puzzle";$("flowMsg").textContent="Creating puzzle…";
+  const icons=await pickIcons(pairs);   // fresh icons every puzzle
+  if(icons.length<pairs){$("flowMsg").textContent="Could not load enough icons.";return;}
+  FLOW.icons=icons;flowGenerate(pairs);
 }
-function flowFindPath(start,goal,occupied,size){
-  const key=c=>c.x+","+c.y,q=[[start]],seen=new Set([key(start)]);
-  while(q.length){
-    const path=q.shift(),cur=path[path.length-1];
-    if(cur.x===goal.x&&cur.y===goal.y)return path;
-    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
-      const nx=cur.x+dx,ny=cur.y+dy;
-      if(nx<0||ny<0||nx>=size||ny>=size)continue;
-      const next={x:nx,y:ny},k=key(next);
-      if(seen.has(k))continue;
-      if(occupied.has(k)&&k!==key(goal))continue;
-      seen.add(k);q.push([...path,next]);
+// A random Hamiltonian path (visits every cell once): start from a snake, then shuffle it with "backbite" moves.
+function flowHam(size){
+  let path=[];for(let y=0;y<size;y++)for(let x=0;x<size;x++)path.push({x:y%2?size-1-x:x,y});
+  for(let it=0;it<size*size*30;it++){
+    if(Math.random()<.5)path.reverse();
+    const e=path[path.length-1],prev=path[path.length-2];
+    const nb=[[1,0],[-1,0],[0,1],[0,-1]].map(d=>({x:e.x+d[0],y:e.y+d[1]})).filter(c=>c.x>=0&&c.y>=0&&c.x<size&&c.y<size&&!(c.x===prev.x&&c.y===prev.y));
+    const n=nb[Math.random()*nb.length|0],j=path.findIndex(c=>c.x===n.x&&c.y===n.y);
+    path=path.slice(0,j+1).concat(path.slice(j+1).reverse());
+  }
+  return path;
+}
+function flowGenerate(pc){
+  // Cut that path into pc pieces: every cell belongs to exactly one piece, so "connect all pairs AND fill the board" is always solvable.
+  const size=FLOW.size,N=size*size;
+  for(let attempt=0;attempt<200;attempt++){
+    const path=flowHam(size);let cut=null;
+    for(let t=0;t<80&&!cut;t++){
+      const c=[...new Set(Array.from({length:pc-1},()=>3+(Math.random()*(N-5)|0)))].sort((x,y)=>x-y);if(c.length!==pc-1)continue;
+      const bd=[0,...c,N];if(bd.every((v,i)=>!i||v-bd[i-1]>=3))cut=bd;
     }
+    if(!cut)continue;
+    const pairs=[];
+    for(let i=0;i<pc;i++){const seg=path.slice(cut[i],cut[i+1]),A=seg[0],B=seg[seg.length-1];if(Math.abs(A.x-B.x)+Math.abs(A.y-B.y)<2){pairs.length=0;break;}pairs.push({id:i,a:A,b:B});}   // no neighbouring twins
+    if(pairs.length===pc){FLOW.pairs=pairs;FLOW.paths={};FLOW.active=null;FLOW.busy=false;$("flowMsg").textContent="";flowDraw();return;}
+  }
+  FLOW.pairs=[];FLOW.busy=false;$("flowInfo").textContent="Could not create a puzzle. Press New puzzle.";flowDraw();
+}
+const flowEnd=(p,c)=>(p.a.x===c.x&&p.a.y===c.y)||(p.b.x===c.x&&p.b.y===c.y);
+function flowDraw(){
+  const board=$("flowBoard"),size=FLOW.size;board.style.gridTemplateColumns=`repeat(${size},1fr)`;board.innerHTML="";
+  const pathCells=new Map();FLOW.pairs.forEach(p=>(FLOW.paths[p.id]||[]).forEach(c=>pathCells.set(c.x+","+c.y,p.id)));
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const cell=document.createElement("button"),key=x+","+y,pair=FLOW.pairs.find(p=>flowEnd(p,{x,y}));
+    cell.className="flow-cell";cell.setAttribute("aria-label",pair?"Icon "+(pair.id+1):"Empty cell");
+    if(pathCells.has(key)){const pid=pathCells.get(key);cell.classList.add("path");cell.style.background=FLOW_COLORS[pid%FLOW_COLORS.length];}
+    if(pair){cell.innerHTML=`<span class="flow-endpoint"><img src="${iconUrl(FLOW.icons[pair.id])}" alt=""></span>`;cell.style.borderColor=FLOW_COLORS[pair.id%FLOW_COLORS.length];cell.style.borderWidth="3px";if(!pathCells.has(key))cell.style.background="color-mix(in srgb,"+FLOW_COLORS[pair.id%FLOW_COLORS.length]+" 18%,var(--panel))";}
+    board.appendChild(cell);
+  }
+  $("flowInfo").textContent=`Level ${FLOW.level} · ${size}×${size} · ${FLOW.pairs.length} pairs · Filled ${flowFilled()}/${size*size}`;
+  flowUpdateWin();
+}
+function flowFilled(){const cov=new Set();FLOW.pairs.forEach(p=>(FLOW.paths[p.id]||[]).forEach(c=>cov.add(c.x+","+c.y)));return cov.size;}
+function flowPointerCell(e){const r=$("flowBoard").getBoundingClientRect(),cs=r.width/FLOW.size,x=Math.floor((e.clientX-r.left)/cs),y=Math.floor((e.clientY-r.top)/cs);return x<0||y<0||x>=FLOW.size||y>=FLOW.size?null:{x,y};}
+function flowBegin(cell){const pair=FLOW.pairs.find(p=>flowEnd(p,cell));if(!pair)return;FLOW.active=pair.id;FLOW.paths[pair.id]=[cell];flowDraw();}
+function flowExtend(cell){
+  if(FLOW.active===null)return;
+  const pair=FLOW.pairs.find(p=>p.id===FLOW.active),path=FLOW.paths[FLOW.active];if(!pair||!path)return;
+  const last=path[path.length-1];if(Math.abs(last.x-cell.x)+Math.abs(last.y-cell.y)!==1)return;
+  const key=cell.x+","+cell.y;
+  if(FLOW.pairs.some(o=>o.id!==pair.id&&flowEnd(o,cell)))return;   // never sit on another pair's icon
+  FLOW.pairs.forEach(o=>{if(o.id===pair.id)return;const op=FLOW.paths[o.id]||[],k=op.findIndex(c=>c.x===cell.x&&c.y===cell.y);if(k>=0)FLOW.paths[o.id]=op.slice(0,k);});   // crossing cuts the other path
+  const at=path.findIndex(c=>c.x===cell.x&&c.y===cell.y);
+  if(at>=0){FLOW.paths[pair.id]=path.slice(0,at+1);flowDraw();return;}   // dragging back undoes the path
+  path.push(cell);
+  if(flowEnd(pair,cell))FLOW.active=null;   // reached the twin: stop here
+  flowDraw();
+}
+function flowUpdateWin(){
+  if(FLOW.won||!FLOW.pairs.length)return;
+  const done=FLOW.pairs.every(p=>{const path=FLOW.paths[p.id]||[],f=path[0],l=path[path.length-1];return path.length>1&&flowEnd(p,f)&&flowEnd(p,l)&&!(f.x===l.x&&f.y===l.y);})&&flowFilled()===FLOW.size*FLOW.size;   // every box must be covered too
+  if(done){FLOW.won=true;FLOW.active=null;FLOW.level++;try{localStorage.setItem("flowLevel",FLOW.level)}catch(e){}$("flowMsg").textContent="Every pair connected and every box filled!";$("flowNew").textContent="Next level →";}
+}
+const flowBoard=$("flowBoard");
+flowBoard.addEventListener("pointerdown",e=>{if(FLOW.busy||FLOW.won)return;const c=flowPointerCell(e);if(!c)return;try{flowBoard.setPointerCapture(e.pointerId);}catch(err){}flowBegin(c);});   // capture keeps touch drags alive while cells redraw
+flowBoard.addEventListener("pointermove",e=>{if(FLOW.active===null)return;const c=flowPointerCell(e);if(c)flowExtend(c);});
+["pointerup","pointercancel"].forEach(t=>flowBoard.addEventListener(t,()=>{FLOW.active=null;}));
+$("flowNew").onclick=flowStart;
+$("flowReset").onclick=()=>{if(FLOW.won)return;FLOW.paths={};FLOW.active=null;flowDraw();};
+
+const SOKO_TUTORIAL=["#####","#@$.#","#####"];
+const SOKO={level:+localStorage.getItem("sokoLevel")||1,grid:[],player:{x:0,y:0},moves:0,won:false,hist:[]};
+// Levels are generated by playing a solved board BACKWARDS (pulling boxes), so every level is solvable.
+function sokoGen(level){
+  const w=Math.min(9,6+Math.floor(level/3)),h=Math.min(8,5+Math.floor(level/4)),boxes=Math.min(5,1+Math.floor(level/3)),key=(x,y)=>x+","+y;
+  for(let attempt=0;attempt<80;attempt++){
+    const wall=Array.from({length:h},(_,y)=>Array.from({length:w},(_,x)=>x===0||y===0||x===w-1||y===h-1));
+    for(let k=0;k<Math.floor(level/2);k++)wall[1+Math.random()*(h-2)|0][1+Math.random()*(w-2)|0]=true;
+    const free=[];for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++)if(!wall[y][x])free.push([x,y]);
+    if(free.length<boxes*3+2)continue;
+    const f=shuffle(free),goals=f.slice(0,boxes),box=new Set(goals.map(g=>key(...g)));let p=f[boxes];
+    let pulls=0;const want=Math.min(45,4+level*3);   // more pulls = longer solution = harder level
+    for(let st=0;st<2500&&pulls<want;st++){
+      const dirs=[[1,0],[-1,0],[0,1],[0,-1]],pullable=dirs.filter(([dx,dy])=>box.has(key(p[0]-dx,p[1]-dy))&&!wall[p[1]+dy][p[0]+dx]&&!box.has(key(p[0]+dx,p[1]+dy)));
+      const [dx,dy]=pullable.length&&Math.random()<.6?pullable[Math.random()*pullable.length|0]:dirs[Math.random()*4|0],nx=p[0]+dx,ny=p[1]+dy;
+      if(wall[ny][nx]||box.has(key(nx,ny)))continue;
+      const bk=key(p[0]-dx,p[1]-dy);
+      if(box.has(bk)){box.delete(bk);box.add(key(p[0],p[1]));pulls++;}   // pull the box into the cell we just left
+      p=[nx,ny];
+    }
+    const gk=new Set(goals.map(g=>key(...g)));
+    if([...box].filter(k=>!gk.has(k)).length<Math.min(boxes,2))continue;
+    return {w,h,wall,goals,boxes:[...box].map(k=>k.split(",").map(Number)),player:p};
   }
   return null;
 }
-function flowDraw(){
-  const board=$("flowBoard"),size=FLOW.size;
-  board.style.gridTemplateColumns=`repeat(${size},1fr)`;board.innerHTML="";
-  const pathCells=new Map();
-  FLOW.pairs.forEach(p=>{(FLOW.paths[p.id]||[]).forEach(c=>pathCells.set(c.x+","+c.y,p.id));});
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const cell=document.createElement("button"),key=x+","+y;
-    const pair=FLOW.pairs.find(p=>(p.a.x===x&&p.a.y===y)||(p.b.x===x&&p.b.y===y));
-    cell.className="flow-cell";cell.dataset.x=x;cell.dataset.y=y;
-    if(pair){const icon=ICONS[(pair.id*3+2)%ICONS.length];cell.innerHTML=`<span class="flow-endpoint"><img src="${iconUrl(icon)}" alt=""></span>`;cell.style.borderColor=FLOW_COLORS[pair.id%FLOW_COLORS.length];}
-    if(pathCells.has(key)){const pid=pathCells.get(key);cell.classList.add("path");cell.style.background=FLOW_COLORS[pid%FLOW_COLORS.length];}
-    board.appendChild(cell);
-  }
-  flowUpdateWin();
-}
-function flowPointerCell(event){
-  const board=$("flowBoard"),rect=board.getBoundingClientRect(),size=FLOW.size,cellSize=rect.width/size;
-  const x=Math.floor((event.clientX-rect.left)/cellSize),y=Math.floor((event.clientY-rect.top)/cellSize);
-  if(x<0||y<0||x>=size||y>=size)return null;return{x,y};
-}
-function flowBegin(cell){
-  const pair=FLOW.pairs.find(p=>(p.a.x===cell.x&&p.a.y===cell.y)||(p.b.x===cell.x&&p.b.y===cell.y));
-  if(!pair)return;FLOW.active=pair.id;FLOW.paths[pair.id]=[cell];flowDraw();
-}
-function flowExtend(cell){
-  if(FLOW.active===null)return;
-  const pair=FLOW.pairs.find(p=>p.id===FLOW.active),path=FLOW.paths[FLOW.active];
-  if(!pair||!path)return;
-  const last=path[path.length-1];
-  if(Math.abs(last.x-cell.x)+Math.abs(last.y-cell.y)!==1)return;
-  const key=cell.x+","+cell.y;
-  const isEndpoint=(cell.x===pair.a.x&&cell.y===pair.a.y)||(cell.x===pair.b.x&&cell.y===pair.b.y);
-  const usedByOther=FLOW.pairs.some(o=>o.id!==pair.id&&(FLOW.paths[o.id]||[]).some(c=>c.x+","+c.y===key));
-  const otherEndpoint=FLOW.pairs.some(o=>o.id!==pair.id&&((o.a.x===cell.x&&o.a.y===cell.y)||(o.b.x===cell.x&&o.b.y===cell.y)));
-  if(usedByOther||otherEndpoint)return;
-  const existing=path.findIndex(c=>c.x===cell.x&&c.y===cell.y);
-  if(existing>=0){FLOW.paths[pair.id]=path.slice(0,existing+1);flowDraw();return;}
-  if(!isEndpoint&&path.length>=FLOW.size*FLOW.size-1)return;
-  FLOW.paths[pair.id].push(cell);flowDraw();
-}
-function flowUpdateWin(){
-  const done=FLOW.pairs.length&&FLOW.pairs.every(p=>{const path=FLOW.paths[p.id]||[];return path.some(c=>c.x===p.a.x&&c.y===p.a.y)&&path.some(c=>c.x===p.b.x&&c.y===p.b.y);});
-  if(done){$("flowMsg").textContent="🎉 All pairs connected!";FLOW.active=null;}
-}
-const flowBoard=$("flowBoard");
-flowBoard.addEventListener("pointerdown",e=>{if(FLOW.busy)return;const c=flowPointerCell(e);if(c)flowBegin(c);});
-flowBoard.addEventListener("pointermove",e=>{if(FLOW.active===null)return;const c=flowPointerCell(e);if(c)flowExtend(c);});
-["pointerup","pointercancel","pointerleave"].forEach(t=>flowBoard.addEventListener(t,()=>FLOW.active=null));
-$("flowNew").onclick=flowStart;
-$("flowReset").onclick=()=>{FLOW.paths={};FLOW.active=null;flowDraw();};
-
-const SOKO_LEVELS=[
-["#####","#@$.#","#####"],
-["######","#    #","# $. #","# @  #","#    #","######"],
-["######","#    #","# $. #","#  @ #","#    #","######"],
-["#######","#     #","#  $. #","#  $. #","#  @  #","#######"],
-["######","#@  .#","# $  #","#  . #","######"],
-["#######","#     #","#  $. #","#   $ #","#  @  #","#######"]];
-const SOKO={level:0,grid:[],player:{x:0,y:0},moves:0,won:false};
-function sokoStart(){SOKO.level=0;sokoLoad();}
 function sokoLoad(){
-  const rows=SOKO_LEVELS[SOKO.level];SOKO.grid=[];SOKO.moves=0;SOKO.won=false;
-  rows.forEach((row,y)=>{SOKO.grid[y]=[];
-    for(let x=0;x<row.length;x++){
-      const ch=row[x];
-      const cell={wall:ch==="#",goal:ch==="."||ch==="*"||ch==="+",box:ch==="$"||ch==="*",player:ch==="@"||ch==="+",icon:null};
-      if(cell.box)cell.icon=ICONS[(SOKO.level*2+x+y)%ICONS.length];
-      if(cell.player){SOKO.player={x,y};cell.icon=ICONS[(SOKO.level+1)%ICONS.length];}
-      SOKO.grid[y][x]=cell;
-    }});
+  let L=SOKO.level>1?sokoGen(SOKO.level):null;
+  if(!L){const r=SOKO_TUTORIAL;L={w:r[0].length,h:r.length,wall:r.map(row=>[...row].map(c=>c==="#")),goals:[],boxes:[],player:null};r.forEach((row,y)=>[...row].forEach((c,x)=>{if(c===".")L.goals.push([x,y]);if(c==="$")L.boxes.push([x,y]);if(c==="@")L.player=[x,y];}));}
+  const icons=shuffle(ICONS);SOKO.grid=L.wall.map(row=>row.map(w=>({wall:w,goal:false,box:false,icon:null})));
+  L.goals.forEach(([x,y])=>SOKO.grid[y][x].goal=true);
+  L.boxes.forEach(([x,y],i)=>{SOKO.grid[y][x].box=true;SOKO.grid[y][x].icon=icons[i%icons.length];});
+  Object.assign(SOKO,{player:{x:L.player[0],y:L.player[1]},moves:0,won:false,hist:[]});
   $("sokoNext").hidden=true;$("sokoMsg").textContent="";sokoDraw();
 }
+function sokoStart(){sokoLoad();}
 function sokoDraw(){
-  const board=$("sokoBoard"),cols=Math.max(...SOKO.grid.map(r=>r.length));
-  board.style.gridTemplateColumns=`repeat(${cols},1fr)`;board.innerHTML="";
-  SOKO.grid.forEach(row=>row.forEach(cell=>{
-    const tile=document.createElement("div");tile.className="soko-cell";
-    if(cell.wall)tile.classList.add("wall");
-    if(cell.goal)tile.classList.add("goal");
-    if(cell.player){tile.classList.add("player");tile.innerHTML=`<img src="${iconUrl(cell.icon)}" alt="">`;}
-    else if(cell.box)tile.innerHTML=`<img src="${iconUrl(cell.icon)}" alt="">`;
-    board.appendChild(tile);
+  const board=$("sokoBoard"),cols=Math.max(...SOKO.grid.map(r=>r.length));board.style.gridTemplateColumns=`repeat(${cols},1fr)`;board.innerHTML="";
+  SOKO.grid.forEach((row,y)=>row.forEach((c,x)=>{
+    const t=document.createElement("div");t.className="soko-cell"+(c.wall?" wall":"")+(c.goal?" goal":"")+(c.box?" box":"");
+    if(SOKO.player.x===x&&SOKO.player.y===y)t.innerHTML='<span class="soko-me">♥</span>';
+    else if(c.box)t.innerHTML=`<img src="${iconUrl(c.icon)}" alt="">`;
+    board.appendChild(t);
   }));
-  const boxes=SOKO.grid.flat().filter(c=>c.box).length;
-  const placed=SOKO.grid.flat().filter(c=>c.box&&c.goal).length;
-  $("sokoInfo").textContent=`Level ${SOKO.level+1} · Moves ${SOKO.moves} · Items placed ${placed}/${boxes}`;
+  const all=SOKO.grid.flat(),boxes=all.filter(c=>c.box).length,placed=all.filter(c=>c.box&&c.goal).length;
+  $("sokoInfo").textContent=`Level ${SOKO.level} · Moves ${SOKO.moves} · Items placed ${placed}/${boxes}`;
   if(SOKO.won){$("sokoMsg").textContent="🎉 Wardrobe organized!";$("sokoNext").hidden=false;}
 }
 function sokoMove(dx,dy){
   if(SOKO.won)return;
-  const p=SOKO.player,nx=p.x+dx,ny=p.y+dy,target=SOKO.grid[ny]?.[nx];
-  if(!target||target.wall)return;
-  if(target.box){
-    const bx=nx+dx,by=ny+dy,beyond=SOKO.grid[by]?.[bx];
-    if(!beyond||beyond.wall||beyond.box)return;
-    beyond.box=true;beyond.icon=target.icon;target.box=false;target.icon=null;
-  }
-  target.player=true;target.icon=SOKO.grid[p.y][p.x].icon;
-  SOKO.grid[p.y][p.x].player=false;SOKO.grid[p.y][p.x].icon=null;
-  SOKO.player={x:nx,y:ny};SOKO.moves++;
-  SOKO.won=SOKO.grid.flat().every(c=>!c.box||c.goal);
-  sokoDraw();
+  const p=SOKO.player,nx=p.x+dx,ny=p.y+dy,t=SOKO.grid[ny]?.[nx];if(!t||t.wall)return;
+  const snap=JSON.stringify({g:SOKO.grid,p:SOKO.player,m:SOKO.moves});
+  if(t.box){const b=SOKO.grid[ny+dy]?.[nx+dx];if(!b||b.wall||b.box)return;b.box=true;b.icon=t.icon;t.box=false;t.icon=null;}
+  SOKO.hist.push(snap);if(SOKO.hist.length>300)SOKO.hist.shift();
+  SOKO.player={x:nx,y:ny};SOKO.moves++;SOKO.won=SOKO.grid.flat().every(c=>!c.box||c.goal);sokoDraw();
 }
+function sokoUndo(){const s=SOKO.hist.pop();if(!s)return;const o=JSON.parse(s);SOKO.grid=o.g;SOKO.player=o.p;SOKO.moves=o.m;SOKO.won=false;$("sokoNext").hidden=true;$("sokoMsg").textContent="";sokoDraw();}
 let sokoTouch=null;const sokoBoard=$("sokoBoard");
 sokoBoard.addEventListener("pointerdown",e=>{sokoTouch={x:e.clientX,y:e.clientY};try{sokoBoard.setPointerCapture(e.pointerId);}catch(err){}});
 sokoBoard.addEventListener("pointerup",e=>{
@@ -2074,45 +2099,55 @@ sokoBoard.addEventListener("pointerup",e=>{
   if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;
   if(Math.abs(dx)>Math.abs(dy))sokoMove(Math.sign(dx),0);else sokoMove(0,Math.sign(dy));
 });
-$("sokoUp").onclick=()=>sokoMove(0,-1);$("sokoDown").onclick=()=>sokoMove(0,1);
-$("sokoLeft").onclick=()=>sokoMove(-1,0);$("sokoRight").onclick=()=>sokoMove(1,0);
-$("sokoRestart").onclick=sokoLoad;
-$("sokoNext").onclick=()=>{SOKO.level=(SOKO.level+1)%SOKO_LEVELS.length;sokoLoad();};
+$("sokoUp").onclick=()=>sokoMove(0,-1);$("sokoDown").onclick=()=>sokoMove(0,1);$("sokoLeft").onclick=()=>sokoMove(-1,0);$("sokoRight").onclick=()=>sokoMove(1,0);
+$("sokoUndo").onclick=sokoUndo;$("sokoRestart").onclick=sokoLoad;
+$("sokoNext").onclick=()=>{SOKO.level++;try{localStorage.setItem("sokoLevel",SOKO.level)}catch(e){}sokoLoad();};
 document.addEventListener("keydown",e=>{
   if(!$("g-sokoban").classList.contains("on"))return;
-  const moves={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
-  if(moves[e.key]){e.preventDefault();sokoMove(...moves[e.key]);}
+  const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+  if(m[e.key]){e.preventDefault();sokoMove(...m[e.key]);}else if(e.key==="z"||e.key==="Z")sokoUndo();
 });
 
-const DIFF={round:0,score:0,base:[],changed:[],changeIndex:0,lock:false};
-async function diffStart(){DIFF.round=0;DIFF.score=0;diffNext();}
-async function diffNext(){
+const DIFF={round:0,score:0,total:0,base:[],changed:[],diffs:new Set(),found:new Set(),miss:0,lock:true,cols:4};
+const DIFF_RULES=[[4,1],[4,2],[5,2],[5,3],[6,4]];   // [grid size, number of differences] for each of the 5 rounds
+function diffStart(){DIFF.round=0;DIFF.score=0;DIFF.total=0;diffNext();}
+function diffNext(){
   if(DIFF.round>=5){
-    $("diffA").innerHTML="";$("diffB").innerHTML="";$("diffInfo").textContent="Round complete";
-    $("diffMsg").innerHTML=`You found <b>${DIFF.score}/5</b> differences. <button class="btn primary" id="diffAgain">Play again</button>`;
-    $("diffAgain").onclick=diffStart;return;
+    $("diffA").innerHTML="";$("diffB").innerHTML="";$("diffInfo").textContent="Set complete";
+    $("diffMsg").innerHTML=`You found <b>${DIFF.score}/${DIFF.total}</b> differences. <button class="btn primary" id="diffAgain">Play again</button>`;$("diffAgain").onclick=diffStart;return;
   }
-  const icons=await pickIcons(17);
-  if(icons.length<17){$("diffInfo").textContent="Could not load enough icons.";return;}
-  const base=icons.slice(0,16),changed=base.slice(),changeIndex=Math.random()*16|0;
-  let replacement;do{replacement=icons[16];}while(base.includes(replacement));
-  changed[changeIndex]=replacement;
-  DIFF.base=base;DIFF.changed=changed;DIFF.changeIndex=changeIndex;DIFF.lock=false;
-  $("diffInfo").textContent=``;$("diffMsg").textContent="Find the changed item.";
-  const makeGrid=(icons,target)=>{const grid=$(target);grid.innerHTML="";icons.forEach((icon,index)=>{const cell=document.createElement("button");cell.className="diff-cell";cell.dataset.index=index;cell.innerHTML=`<img src="${iconUrl(icon)}" alt="">`;cell.onclick=()=>diffPick(index,cell);grid.appendChild(cell);});};
-  makeGrid(DIFF.base,"diffA");makeGrid(DIFF.changed,"diffB");
+  const [n,d]=DIFF_RULES[DIFF.round],count=n*n,pool=ITEMS.filter(i=>i.icon),base=shuffle(pool).slice(0,count),changed=base.slice();
+  const idx=shuffle([...Array(count).keys()]).slice(0,d);
+  idx.forEach(i=>{   // swap in a look-alike (same item type) so it is not obvious
+    const same=shuffle(pool.filter(x=>x.type===base[i].type&&!base.includes(x)&&!changed.includes(x)));
+    changed[i]=same[0]||shuffle(pool.filter(x=>!base.includes(x)&&!changed.includes(x)))[0];
+  });
+  Object.assign(DIFF,{base,changed,diffs:new Set(idx),found:new Set(),miss:0,lock:false,cols:n});DIFF.total+=d;
+  $("diffMsg").textContent="Find the changed items.";diffDraw();
 }
-function diffPick(index,cell){
-  if(DIFF.lock)return;DIFF.lock=true;
-  const ok=index===DIFF.changeIndex;
-  if(ok){DIFF.score++;cell.classList.add("good");$("diffMsg").textContent="✓ Found it!";}
-  else{cell.classList.add("bad");$("diffMsg").textContent="✗ Not this one.";}
-  DIFF.round++;setTimeout(diffNext,1000);
+function diffInfo(){$("diffInfo").textContent=`Round ${Math.min(DIFF.round+1,5)} / 5 · Found ${DIFF.found.size}/${DIFF.diffs.size} · Misses ${DIFF.miss}/3`;}
+function diffDraw(){
+  const make=(items,target)=>{const g=$(target);g.style.gridTemplateColumns=`repeat(${DIFF.cols},1fr)`;g.innerHTML="";
+    items.forEach((it,i)=>{const c=document.createElement("button");c.className="diff-cell";c.dataset.index=i;c.setAttribute("aria-label","Item "+(i+1));c.innerHTML=`<img src="${iconUrl(it.icon)}" alt="">`;c.onclick=()=>diffPick(i);g.appendChild(c);});};
+  make(DIFF.base,"diffA");make(DIFF.changed,"diffB");diffInfo();
+}
+function diffMark(i,cls){document.querySelectorAll(`.diff-cell[data-index="${i}"]`).forEach(c=>c.classList.add(cls));}
+function diffPick(i){
+  if(DIFF.lock||DIFF.found.has(i))return;
+  if(DIFF.diffs.has(i)){
+    DIFF.found.add(i);DIFF.score++;diffMark(i,"good");diffInfo();
+    if(DIFF.found.size===DIFF.diffs.size){DIFF.lock=true;$("diffMsg").textContent="✓ Found them all!";DIFF.round++;setTimeout(diffNext,1000);}
+    else $("diffMsg").textContent="✓ Found one!";
+  }else{
+    DIFF.miss++;diffMark(i,"bad");setTimeout(()=>document.querySelectorAll(`.diff-cell[data-index="${i}"]`).forEach(c=>c.classList.remove("bad")),500);diffInfo();
+    if(DIFF.miss>=3){DIFF.lock=true;DIFF.diffs.forEach(k=>{if(!DIFF.found.has(k))diffMark(k,"miss");});$("diffMsg").textContent="✗ 3 misses. The dashed ones were the differences.";DIFF.round++;setTimeout(diffNext,2200);}
+    else $("diffMsg").textContent="✗ Not this one.";
+  }
 }
 $("diffNew").onclick=diffStart;
 
 const GAMES = [["nikkidle", "Nikkidle", () => ndStart(true)], ["match", "Flip & Match", null], ["match3", "Currency Crush", () => m3Level(M3.lvl)], ["mahjong", "Mahjong", mjStart], ["sort", "Wardrobe Sort", wsStart, 1], ["missing", "Missing Piece", mpStart, 1], ["suitsort", "Suit Item Sort", ssStart, 1], ["words", "Word Wheel", wdStart, 1], ["shadow", "Which Suit?", shStart, 1], ["duel", "Suit Duel", duStart], ["slide", "Slide Puzzle", () => slStart()], ["gridlock", "Wardrobe Gridlock", glStart, 1], ["sudoku", "Attribute Sudoku", sudStart, 1], ["hang", "Guess the Item", hgStart, 1], ["catch", "Type Catcher", () => { $("ctMsg").textContent = "Drag or move the mouse to steer. Press Start!"; ctHud(); }, 1], ["memory", "Suit Memory Grid", () => memStart()], ["category", "Category Guess", catStart, 1], ["conn", "Suit Connections", cnStart], ["heart", "Heart 2048", hvStart, 1], ["venn", "Venn Wardrobe", vnStart, 1], ["ladder", "Rarity Ladder", ladStart], ["bingo", "Suit Bingo", bgStart], ["puzzle", "Puzzle Piece", () => pzStart()], ["odd", "Odd Item Out", () => { $("odMsg").textContent = "Press Start when you are ready."; odInfo(); }, 1],
-["solitaire", "Wardrobe Deduction", dedStart, 1], ["tower", "Tower of Miraland", twStart, 1]]; //5 games hidden and not on this list cuz I'm fixing the code
+["solitaire", "Wardrobe Deduction", dedStart, 1], ["tower", "Tower of Miraland", twStart, 1], ["flow", "Icon Flow", flowStart, 1], ["sokoban", "Wardrobe Sokoban", sokoStart, 1], ["difference", "Spot the Difference", diffStart, 1], ["uno", "Attribute Equation", eqStart, 1]]; //5 games hidden and not on this list cuz I'm fixing the code
 const started = {};
 function openGame(id) {
   document.querySelectorAll(".game").forEach(g => g.classList.toggle("on", g.id === "g-" + id));
