@@ -330,7 +330,7 @@ body.dark .tile.blocked{filter:brightness(.55)}
     <div id="cnSolved"></div><div id="cnGrid"></div><div id="cnMsg" style="font-weight:700;min-height:1.4em"></div>
     <div class="row"><button class="btn primary" id="cnGo">Submit</button><button class="btn" id="cnClear">Deselect</button><button class="btn" id="cnShuf">Shuffle</button><button class="btn" id="cnNew">New puzzle</button></div></div></section>
 
-  <section class="game" id="g-heart"><div class="panel center"><h2>Heart 2048</h2><p class="muted">Swipe (or use arrow keys / WASD). Two matching items merge into the next rarity. Reach the top rarity!</p>
+  <section class="game" id="g-heart"><div class="panel center"><h2>Rarity 2048</h2><p class="muted">Swipe (or use arrow keys / WASD). Two matching items merge into the next rarity. Reach the top rarity!</p>
     <div id="hvInfo" style="font-weight:800"></div><div id="hvBoard"></div><div id="hvMsg" style="font-weight:700;min-height:1.4em"></div><button class="btn primary" id="hvNew">New game</button></div></section>
 
   <section class="game" id="g-venn"><div class="panel center"><h2>Venn Wardrobe</h2><p class="muted">Drag each item (or tap it, then tap a zone) into Left only, Both, or Right only.</p>
@@ -1986,7 +1986,7 @@ function flowGenerate(pc){
     }
     if(!cut)continue;
     const pairs=[];
-    for(let i=0;i<pc;i++){const seg=path.slice(cut[i],cut[i+1]),A=seg[0],B=seg[seg.length-1];if(Math.abs(A.x-B.x)+Math.abs(A.y-B.y)<2){pairs.length=0;break;}pairs.push({id:i,a:A,b:B});
+    for(let i=0;i<pc;i++){const seg=path.slice(cut[i],cut[i+1]),A=seg[0],B=seg[seg.length-1];if(Math.abs(A.x-B.x)+Math.abs(A.y-B.y)<2){pairs.length=0;break;}pairs.push({id:i,a:A,b:B});}
     if(pairs.length===pc){FLOW.pairs=pairs;FLOW.paths={};FLOW.active=null;FLOW.busy=false;$("flowMsg").textContent="";flowDraw();return;}
   }
   FLOW.pairs=[];FLOW.busy=false;$("flowInfo").textContent="Could not create a puzzle. Press New puzzle.";flowDraw();
@@ -2143,7 +2143,7 @@ function diffPick(i){
 }
 $("diffNew").onclick=diffStart;
 
-const GAMES = [["nikkidle", "Nikkidle", () => ndStart(true)], ["match", "Flip & Match", null], ["match3", "Currency Crush", () => m3Level(M3.lvl)], ["mahjong", "Mahjong", mjStart], ["sort", "Wardrobe Sort", wsStart, 1], ["missing", "Missing Piece", mpStart, 1], ["suitsort", "Suit Item Sort", ssStart, 1], ["words", "Word Wheel", wdStart, 1], ["shadow", "Which Suit?", shStart, 1], ["duel", "Suit Duel", duStart], ["slide", "Slide Puzzle", () => slStart()], ["gridlock", "Wardrobe Gridlock", glStart, 1], ["sudoku", "Attribute Sudoku", sudStart, 1], ["hang", "Guess the Item", hgStart, 1], ["catch", "Type Catcher", () => { $("ctMsg").textContent = "Drag or move the mouse to steer. Press Start!"; ctHud(); }, 1], ["memory", "Suit Memory Grid", () => memStart()], ["category", "Category Guess", catStart, 1], ["conn", "Suit Connections", cnStart], ["heart", "Heart 2048", hvStart, 1], ["venn", "Venn Wardrobe", vnStart, 1], ["ladder", "Rarity Ladder", ladStart], ["bingo", "Suit Bingo", bgStart], ["puzzle", "Puzzle Piece", () => pzStart()], ["odd", "Odd Item Out", () => { $("odMsg").textContent = "Press Start when you are ready."; odInfo(); }, 1],
+const GAMES = [["nikkidle", "Nikkidle", () => ndStart(true)], ["match", "Flip & Match", null], ["match3", "Currency Crush", () => m3Level(M3.lvl)], ["mahjong", "Mahjong", mjStart], ["sort", "Wardrobe Sort", wsStart, 1], ["missing", "Missing Piece", mpStart, 1], ["suitsort", "Suit Item Sort", ssStart, 1], ["words", "Word Wheel", wdStart, 1], ["shadow", "Which Suit?", shStart, 1], ["duel", "Suit Duel", duStart], ["slide", "Slide Puzzle", () => slStart()], ["gridlock", "Wardrobe Gridlock", glStart, 1], ["sudoku", "Attribute Sudoku", sudStart, 1], ["hang", "Guess the Item", hgStart, 1], ["catch", "Type Catcher", () => { $("ctMsg").textContent = "Drag or move the mouse to steer. Press Start!"; ctHud(); }, 1], ["memory", "Suit Memory Grid", () => memStart()], ["category", "Category Guess", catStart, 1], ["conn", "Suit Connections", cnStart], ["heart", "Rarity 2048", hvStart, 1], ["venn", "Venn Wardrobe", vnStart, 1], ["ladder", "Rarity Ladder", ladStart], ["bingo", "Suit Bingo", bgStart], ["puzzle", "Puzzle Piece", () => pzStart()], ["odd", "Odd Item Out", () => { $("odMsg").textContent = "Press Start when you are ready."; odInfo(); }, 1],
 ["solitaire", "Wardrobe Deduction", dedStart, 1], ["tower", "Tower of Miraland", twStart, 1], ["flow", "Icon Flow", flowStart, 1], ["sokoban", "Wardrobe Sokoban", sokoStart, 1], ["difference", "Spot the Difference", diffStart, 1], ["uno", "Attribute Equation", eqStart, 1]];
 const started = {};
 function openGame(id) {
