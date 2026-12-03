@@ -105,6 +105,37 @@ img{display:block;max-width:100%}
 .gl-piece.target{background:color-mix(in srgb,var(--accent) 15%,var(--panel));border-color:var(--accent)}
 .gl-controls{display:grid;grid-template-columns:repeat(3,44px);gap:5px;justify-content:center;margin:10px auto}
 .gl-controls .btn{padding:6px;min-height:38px}
+.cnrow{border-radius:12px;padding:8px;margin:6px 0;font-weight:800;color:#2a2230}
+#cnGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:460px;margin:10px auto}
+.cnt{aspect-ratio:1;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 .6rem 'Outfit',sans-serif;cursor:pointer;overflow:hidden}
+.cnt img{width:66%;height:66%;object-fit:contain}.cnt small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cnt.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--panel));transform:scale(1.04)}
+#hvBoard{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(380px,92vw);margin:10px auto;padding:6px;border-radius:14px;background:var(--bg2);touch-action:none;user-select:none}
+.hvc{aspect-ratio:1;border-radius:10px;background:color-mix(in srgb,var(--muted) 14%,transparent);position:relative;overflow:hidden}
+.hvt{position:absolute;inset:0;border-radius:10px;border:2px solid rgba(0,0,0,.08);color:#3a2d35;animation:hvpop .15s}
+.hvt i{position:absolute;inset:10% 10% 24% 10%;background:center/contain no-repeat}.hvt b{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:.75rem}
+@keyframes hvpop{from{transform:scale(.7)}}
+#vnBox{position:relative;width:min(560px,96vw);height:270px;margin:6px auto}
+.vc{position:absolute;top:0;width:62%;height:100%;border-radius:50%;opacity:.3}
+.vz{position:absolute;top:24%;height:52%;width:28%;border:2px dashed var(--line);border-radius:14px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:3px;padding:3px;font-size:.6rem;font-weight:700}
+.vi{width:46px;height:46px;border:2px solid var(--line);border-radius:10px;background:var(--panel) center/80% no-repeat;cursor:grab;touch-action:none}
+#vnTray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:60px;margin:8px 0}#vnTray .vi{width:54px;height:54px}
+.vi.sel{border-color:var(--accent);transform:scale(1.1)}.vi.ok{border-color:var(--good);box-shadow:0 0 0 2px var(--good)}.vi.no{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad)}
+.hubgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.hcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 8px 12px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);font:700 .85rem 'Outfit',sans-serif;text-align:center;cursor:pointer}
+.hcard .e{font-size:1.9rem}.hcard .fav{position:absolute;top:2px;right:6px;padding:6px;font-size:1.05rem;opacity:.55}.hcard .fav.on{opacity:1;color:var(--warn)}
+#hubQ{width:100%;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;margin-bottom:8px}
+#hubCats{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}#hubCats .btn{flex:none}#hubCats .btn[aria-pressed=true]{background:var(--accent);color:#fff;border-color:transparent}
+#gameBar{position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;padding:8px 0;background:var(--bg)}
+#pzBoard{display:grid;margin:10px auto;border:2px solid var(--line);border-radius:10px;overflow:hidden;background-color:var(--bg2)}
+.pzb{border:1px dashed color-mix(in srgb,var(--muted) 55%,transparent);padding:0;margin:0;cursor:pointer;background-color:transparent;background-repeat:no-repeat}
+.pzb.hint{outline:3px solid var(--warn);outline-offset:-3px;animation:pulse .6s 3}.pzb.shake{animation:shk .25s}
+@keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#pzTray{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0;min-height:70px}
+.pzp{border:2px solid var(--line);border-radius:6px;padding:0;cursor:pointer;background-repeat:no-repeat;background-color:var(--bg2)}.pzp.sel{border-color:var(--accent);transform:scale(1.12);z-index:1}
+#ldRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:440px;margin:10px auto}
+#bgGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:420px;margin:10px auto}
+.ldlock{border-color:var(--good)!important;background:color-mix(in srgb,var(--good) 20%,var(--panel))!important}
 .tile{position:absolute;border-radius:6px;background:var(--panel);border:1px solid var(--line);box-shadow:2px 3px 0 color-mix(in srgb,var(--muted) 55%,transparent);display:grid;place-items:center;padding:0;cursor:pointer}
 .tile img{width:92%;height:92%;object-fit:contain;pointer-events:none}
 .tile.blocked{filter:brightness(.78) saturate(.7);cursor:default}
@@ -114,6 +145,69 @@ body.dark .tile.blocked{filter:brightness(.55)}
 @keyframes pulse{50%{transform:scale(1.08)}}
 #tabs .btn[data-g="swipe"] {display: none !important;}
 #g-swipe {display: none !important;}
+.newgame-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;max-width:620px;margin:12px auto}
+.ng-card{min-width:0;min-height:116px;padding:7px;border:2px solid var(--line);border-radius:13px;background:var(--panel);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 .75rem 'Outfit',sans-serif;cursor:pointer;touch-action:manipulation}
+.ng-card img{width:min(70px,17vw);height:min(70px,17vw);object-fit:contain}
+.ng-card small{font-size:.68rem;line-height:1.15;overflow-wrap:anywhere}
+.mz-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:min(480px,94vw);margin:12px auto;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+.wm-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:min(480px,94vw);margin:12px auto;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+.wm-tile{position:relative;aspect-ratio:1;min-width:0;border:2px solid var(--line);border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font:800 1rem Outfit,sans-serif;cursor:pointer;display:grid;place-items:center;overflow:hidden;touch-action:manipulation}
+.wm-tile.revealed{background:var(--panel);color:var(--ink)}.wm-tile img{width:78%;height:78%;object-fit:contain}.wm-tile small{position:absolute;right:3px;bottom:1px;font-size:.75rem;font-weight:900;background:var(--panel);border-radius:5px;padding:0 4px;color:var(--ink)}.wm-tile.mine{background:color-mix(in srgb,var(--bad) 20%,var(--panel));border-color:var(--bad)}.wm-mine{position:absolute;font-size:1.2rem;color:var(--bad);text-shadow:0 1px #fff}
+.mz-tile{position:relative;aspect-ratio:1;min-width:0;padding:3px;border:2px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;touch-action:manipulation;overflow:hidden}
+.mz-tile img{width:72%;height:68%;object-fit:contain;pointer-events:none}
+.mz-tile small{font-size:clamp(.55rem,2vw,.72rem);font-weight:800;line-height:1}
+.mz-tile:disabled{opacity:1;cursor:default}
+.mz-tile.current{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.mz-tile.visited{background:color-mix(in srgb,var(--good) 13%,var(--panel));border-color:var(--good)}
+.mz-tile.start:after{content:'START';position:absolute;top:2px;left:2px;font-size:.48rem;font-weight:900;color:var(--good)}
+.mz-tile.exit:after{content:'EXIT';position:absolute;top:2px;right:2px;font-size:.48rem;font-weight:900;color:var(--accent)}
+@media(max-width:420px){.mz-grid,.wm-grid{gap:3px;padding:4px}.mz-tile{padding:2px;border-radius:6px}.mz-tile img{width:76%;height:68%}.mz-tile small{font-size:.55rem}.wm-tile{border-radius:6px;font-size:.8rem}.wm-tile img{width:82%;height:76%}.wm-tile small{font-size:.62rem}}
+.ng-card.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+.ng-card.good{border-color:var(--good);background:color-mix(in srgb,var(--good) 15%,var(--panel))}
+.ng-card.bad{border-color:var(--bad)}
+.ng-chip{border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:var(--panel);color:var(--ink);font:700 .78rem 'Outfit',sans-serif;cursor:pointer;touch-action:manipulation}
+.ng-chip.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+#pyrBoard{display:grid;gap:4px;justify-items:center;max-width:560px;margin:12px auto;overflow-x:auto}
+.pyr-row{display:flex;gap:4px;justify-content:center}
+.pyr-card{width:clamp(34px,8vw,58px);aspect-ratio:3/4;border:1px solid var(--line);border-radius:7px;background:var(--panel);padding:2px;position:relative;display:grid;place-items:center;cursor:pointer;overflow:hidden}
+.pyr-card img{width:100%;height:100%;object-fit:contain}
+.pyr-card small{position:absolute;right:2px;bottom:1px;background:var(--panel);border-radius:4px;padding:0 2px;font-size:.58rem}
+.pyr-card.covered{opacity:.28;cursor:default}
+.pyr-card.removed{visibility:hidden}
+#pyrStock{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px auto}
+#pyrWaste{width:clamp(44px,11vw,66px);aspect-ratio:3/4;border:1px dashed var(--line);border-radius:8px;display:grid;place-items:center;background:var(--bg2);font-weight:800}
+#unoTop{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin:10px auto}
+.uno-card{width:clamp(58px,14vw,82px);aspect-ratio:3/4;border:3px solid #fff;border-radius:12px;box-shadow:0 2px 8px #0002;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;cursor:pointer;touch-action:manipulation}
+.uno-card img{width:75%;height:65%;object-fit:contain;background:#fff;border-radius:7px}
+.uno-card small{font-size:.68rem}
+.uno-card:disabled{opacity:.38}
+#unoHand{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:12px auto}
+#unoHand .uno-card{width:clamp(49px,12vw,70px)}
+.ng-stat{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-weight:800;margin:8px 0}
+@media(max-width:420px){.panel{padding:12px}.newgame-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.ng-card{min-height:100px;padding:5px}.ng-card small{font-size:.62rem}}
+#flowBoard{display:grid;gap:4px;width:min(92vw,380px);aspect-ratio:1;margin:12px auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.flow-cell{position:relative;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0;overflow:hidden}
+.flow-cell.path{border-color:transparent}
+.flow-endpoint{display:grid;place-items:center;width:100%;height:100%}
+.flow-endpoint img{width:78%;height:78%;object-fit:contain;pointer-events:none}
+.flow-cell.done{box-shadow:inset 0 0 0 2px var(--good)}
+#sokoBoard{display:grid;gap:3px;width:min(92vw,380px);margin:12px auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.soko-cell{aspect-ratio:1;border-radius:7px;background:var(--bg2);border:1px solid var(--line);display:grid;place-items:center;position:relative}
+.soko-cell.wall{background:color-mix(in srgb,var(--muted) 30%,var(--panel));border-color:var(--muted)}
+.soko-cell.goal::after{content:"";position:absolute;inset:18%;border:2px dashed var(--accent);border-radius:50%}
+.soko-cell img{width:78%;height:78%;object-fit:contain;pointer-events:none}
+.soko-cell.player img{filter:drop-shadow(0 0 4px var(--accent))}
+.soko-pad{display:grid;grid-template-columns:repeat(3,58px);gap:6px;justify-content:center;margin-top:10px}
+.soko-pad .btn{min-height:48px;padding:0}
+.diff-grids{display:grid;gap:14px;justify-content:center;margin:10px 0}
+@media(min-width:640px){.diff-grids{grid-template-columns:repeat(2,minmax(0,320px))}}
+.diff-label{font-size:.8rem;font-weight:800;color:var(--muted);text-align:center;margin-bottom:5px}
+.diff-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;width:min(92vw,320px);margin:0 auto}
+.diff-cell{aspect-ratio:1;border:1px solid var(--line);border-radius:9px;background:var(--panel);display:grid;place-items:center;padding:3px}
+.diff-cell img{width:82%;height:82%;object-fit:contain;pointer-events:none}
+.diff-cell.good{background:color-mix(in srgb,var(--good) 22%,var(--panel));border-color:var(--good)}
+.diff-cell.bad{background:color-mix(in srgb,var(--bad) 22%,var(--panel));border-color:var(--bad)}
+
 </style>
 </head>
 <body>
@@ -121,7 +215,9 @@ body.dark .tile.blocked{filter:brightness(.55)}
   <div class="top"><a href="index.html">← Back to Stylist Encyclopedia</a><button class="btn" id="darkBtn" title="Dark mode">☾</button></div>
   <h1>Stylist Encyclopedia Games</h1>
   <p class="muted">Little fan-made games using the suits and icons from the game.</p>
-  <div class="tabs" id="tabs"></div>
+  <div class="tabs" id="tabs" style="display:none"></div>
+  <div id="gameBar" hidden><button class="btn" id="hubBack">← All games</button><b id="gameName"></b></div>
+  <section id="hub"><input id="hubQ" type="search" placeholder="Search games…" autocomplete="off"><div id="hubCats"></div><div id="hubList"></div></section>
   <div id="status" class="panel muted">Loading data… Please wait!</div>
 
   <section class="game" id="g-swipe">
@@ -226,6 +322,36 @@ body.dark .tile.blocked{filter:brightness(.55)}
     </div>
   </section>
 
+  <section class="game" id="g-conn"><div class="panel center"><h2>Suit Connections</h2><p class="muted">Find four that share something hidden: category, piece count, rarity, tag… Pick 4, then Submit. 4 mistakes allowed.</p>
+    <div id="cnSolved"></div><div id="cnGrid"></div><div id="cnMsg" style="font-weight:700;min-height:1.4em"></div>
+    <div class="row"><button class="btn primary" id="cnGo">Submit</button><button class="btn" id="cnClear">Deselect</button><button class="btn" id="cnShuf">Shuffle</button><button class="btn" id="cnNew">New puzzle</button></div></div></section>
+
+  <section class="game" id="g-heart"><div class="panel center"><h2>Heart 2048</h2><p class="muted">Swipe (or use arrow keys / WASD). Two matching items merge into the next rarity. Reach the top rarity!</p>
+    <div id="hvInfo" style="font-weight:800"></div><div id="hvBoard"></div><div id="hvMsg" style="font-weight:700;min-height:1.4em"></div><button class="btn primary" id="hvNew">New game</button></div></section>
+
+  <section class="game" id="g-venn"><div class="panel center"><h2>Venn Wardrobe</h2><p class="muted">Drag each item (or tap it, then tap a zone) into Left only, Both, or Right only.</p>
+    <div class="row" style="justify-content:space-between;max-width:560px;margin:auto;font-weight:800"><span id="vnA"></span><span id="vnB"></span></div>
+    <div id="vnBox"><div class="vc" style="left:0;background:#f5a3c7"></div><div class="vc" style="left:38%;background:#a3c4f5"></div>
+      <div class="vz" id="vzL" data-z="L" style="left:5%"></div><div class="vz" id="vzC" data-z="C" style="left:36%"></div><div class="vz" id="vzR" data-z="R" style="left:67%"></div></div>
+    <div id="vnTray"></div><div id="vnMsg" style="font-weight:700;min-height:1.4em"></div>
+    <div class="row"><button class="btn primary" id="vnCheck">Check</button><button class="btn" id="vnNew">New round</button></div></div></section>
+
+  <section class="game" id="g-ladder"><div class="panel center"><h2>Rarity Ladder</h2><p class="muted" id="ldRule"></p>
+    <div id="ldRow"></div><div id="ldMsg" style="font-weight:700;min-height:1.4em"></div>
+    <div class="row"><button class="btn primary" id="ldCheck">Check</button><button class="btn" id="ldNew">New round</button></div><p class="muted" style="font-size:.8rem">Tap one card, then another to swap them. Green cards are locked in.</p></div></section>
+
+  <section class="game" id="g-bingo"><div class="panel center"><h2>Suit Bingo</h2>
+    <div id="bgRule" style="font-weight:800;font-size:1.05rem;min-height:2.6em"></div><div id="bgGrid"></div><div id="bgMsg" style="font-weight:700;min-height:1.4em"></div>
+    <div class="row"><button class="btn" id="bgNext">Next rule</button><button class="btn primary" id="bgNew">New board</button></div></div></section>
+
+  <section class="game" id="g-odd"><div class="panel center"><h2>Odd Item Out</h2><p class="muted">Three items share a hidden rule. Tap the odd one out! 60 seconds, a wrong pick costs 5s.</p>
+    <div id="odInfo" style="font-weight:800"></div><div id="odOpts" class="opts"></div><div id="odMsg" style="font-weight:700;min-height:1.4em"></div><button class="btn primary" id="odGo">Start</button></div></section>
+
+  <section class="game" id="g-puzzle"><div class="panel center"><h2>Puzzle Piece</h2><p class="muted">Tap a puzzle piece, then tap the box where it belongs to rebuild the picture.</p>
+    <div class="row" id="pzSizes"><button class="btn" data-n="3">3×3</button><button class="btn" data-n="4">4×4</button><button class="btn" data-n="5">5×5</button></div>
+    <div id="pzBoard"></div><div id="pzTray"></div><div id="pzMsg" style="font-weight:700;min-height:1.4em"></div>
+    <div class="row"><button class="btn" id="pzHint">Hint</button><button class="btn" id="pzPeek">Peek</button><button class="btn primary" id="pzNew">New picture</button></div></div></section>
+
   <section class="game" id="g-mahjong">
     <div class="panel center">
       <h2>Mahjong</h2>
@@ -253,12 +379,84 @@ body.dark .tile.blocked{filter:brightness(.55)}
 
   <section class="game" id="g-category">
     <div class="panel center">
-      <h2>Category Collector</h2>
+      <h2>Category Guess</h2>
       <p class="muted">Tap the category each suit belongs to.</p>
       <div id="catSuit" class="opts"></div>
       <div id="catOpts" class="opts"></div>
       <div id="catMsg" style="font-weight:700;min-height:1.5em"></div>
       <button class="btn" id="catNew">New round</button>
+    </div>
+  </section>
+
+  <section class="game" id="g-solitaire"><div class="panel center">
+    <h2>Wardrobe Deduction</h2>
+    <p class="muted">Read the clues, narrow down the possibilities, and find the one item that fits every clue.</p>
+    <div class="ng-stat"><span id="dedRound">Puzzle 1 / 10</span><span id="dedScore">Solved: 0</span><span id="dedBest">Best: 0</span></div>
+    <div id="dedClues" class="panel" style="max-width:520px;margin:8px auto;text-align:left"></div>
+    <div id="dedOptions" class="newgame-grid"></div>
+    <p id="dedMsg" class="muted" style="min-height:1.5em"></p>
+    <button class="btn primary" id="dedNew">Start deduction</button>
+  </div></section>
+
+  <section class="game" id="g-tower"><div class="panel center">
+    <h2>Tower of Miraland</h2>
+    <p class="muted">Each floor raises the required score. Pick two items that meet the boss demands, while restrictions become tougher as you climb!</p>
+    <div class="ng-stat"><span id="twFloor">Floor 1</span><span id="twStamina">♥♥♥♥♥</span><span id="twBest">Best: 0</span></div>
+    <div id="twBoss" class="panel" style="margin:8px auto;max-width:520px"></div>
+    <div id="twHand" class="newgame-grid"></div>
+    <div class="row"><button class="btn" id="twClear">Clear picks</button><button class="btn primary" id="twFight" disabled>Challenge boss</button><button class="btn" id="twNew">Restart climb</button></div>
+    <p id="twMsg" class="muted" style="min-height:1.5em"></p>
+  </div></section>
+
+  <section class="game" id="g-uno"><div class="panel center">
+    <h2>Attribute Equation</h2>
+    <p class="muted">Use the Scorer values to solve each little equation. Find the item whose two-attribute total matches the answer.</p>
+    <div class="ng-stat"><span id="eqRound">Round 1 / 10</span><span id="eqScore">Score: 0</span><span id="eqBest">Best: 0</span></div>
+    <div id="eqClue" class="panel" style="max-width:480px;margin:8px auto"></div>
+    <div id="eqOptions" class="newgame-grid"></div>
+    <p id="eqMsg" class="muted" style="min-height:1.5em"></p>
+    <button class="btn primary" id="eqNew">Start equations</button>
+  </div></section>
+
+    <section class="game" id="g-flow">
+    <div class="panel center">
+      <h2>Icon Flow</h2>
+      <p class="muted">Drag from one icon to its matching pair. Connect every pair without crossing paths.</p>
+      <div id="flowInfo" class="muted" style="font-weight:700"></div>
+      <div id="flowBoard" aria-label="Icon Flow board"></div>
+      <div id="flowMsg" style="font-weight:700;min-height:1.5em"></div>
+      <div class="row"><button class="btn" id="flowNew">New puzzle</button><button class="btn" id="flowReset">Reset paths</button></div>
+    </div>
+  </section>
+
+  <section class="game" id="g-sokoban">
+    <div class="panel center">
+      <h2>Wardrobe Sokoban</h2>
+      <p class="muted">Push every item icon onto a dashed target. Swipe the board or use the buttons.</p>
+      <div id="sokoInfo" class="muted" style="font-weight:700"></div>
+      <div id="sokoBoard" aria-label="Wardrobe Sokoban board"></div>
+      <div id="sokoMsg" style="font-weight:700;min-height:1.5em"></div>
+      <div class="soko-pad">
+        <span></span><button class="btn" id="sokoUp" aria-label="Move up">↑</button><span></span>
+        <button class="btn" id="sokoLeft" aria-label="Move left">←</button>
+        <button class="btn" id="sokoDown" aria-label="Move down">↓</button>
+        <button class="btn" id="sokoRight" aria-label="Move right">→</button>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="sokoRestart">Restart level</button><button class="btn primary" id="sokoNext" hidden>Next level →</button></div>
+    </div>
+  </section>
+
+  <section class="game" id="g-difference">
+    <div class="panel center">
+      <h2>Spot the Difference</h2>
+      <p class="muted">One item icon changed between the two wardrobes. Tap it in either grid.</p>
+      <div id="diffInfo" class="muted" style="font-weight:700"></div>
+      <div class="diff-grids">
+        <div><div class="diff-label">Wardrobe A</div><div id="diffA" class="diff-grid"></div></div>
+        <div><div class="diff-label">Wardrobe B</div><div id="diffB" class="diff-grid"></div></div>
+      </div>
+      <div id="diffMsg" style="font-weight:700;min-height:1.5em"></div>
+      <div class="row"><button class="btn primary" id="diffNew">New round</button></div>
     </div>
   </section>
 </div>
@@ -282,6 +480,7 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 let SUITS = [], ICONS = [], ITEMS = [];
 const IMAP = new Map();
 const fld = (r, ...names) => { for (const n of names) for (const k of Object.keys(r)) if (k.toLowerCase().replace(/[^a-z0-9]/g, "") === n) return r[k] == null ? "" : String(r[k]).trim(); return ""; };
+const rarOf = v => parseInt(v, 10) || (String(v).match(/[★♥❤]/g) || []).length || 0;
 const TYPES = ["Hair", "Dress", "Coat", "Top", "Bottom", "Hosiery", "Shoes", "Accessory", "Makeup"];
 
 const ATTRIBUTES = [
@@ -1319,11 +1518,607 @@ function catNext() {
 
 $("catNew").onclick = catStart;
 
+const CN = { tiles: [], groups: [], sel: new Set(), solved: [], miss: 0, over: false, mode: "suit" };
+const CN_COL = ["#f6d776", "#a6dc92", "#92c7f0", "#cfa4ef"];
+const cnCount = (arr, f) => { const m = {}; arr.forEach(e => { const k = f(e); if (k) m[k] = (m[k] || 0) + 1; }); return m; };
+function cnProps(mode) {
+  const P = [];
+  if (mode === "suit") {
+    const cats = cnCount(SUITS, x => x.cat), pcs = cnCount(SUITS, x => x.items.length);
+    Object.keys(cats).filter(c => cats[c] >= 6).forEach(c => P.push({ label: catName(c) + " suits", test: x => x.cat === c }));
+    Object.keys(pcs).filter(n => pcs[n] >= 6).forEach(n => P.push({ label: `Exactly ${n} pieces`, test: x => x.items.length == n }));
+    P.push({ label: "Includes a Makeup item", test: x => suitItems(x).some(i => i.type === "Makeup") });
+    return { P, pool: SUITS };
+  }
+  const tags = cnCount(ITEMS.flatMap(i => i.tags || []).map(t => ({ t })), e => e.t), rar = cnCount(ITEMS, i => i.rar), cats = cnCount(ITEMS, i => i.cat);
+  TYPES.forEach(t => P.push({ label: t + " items", test: i => i.type === t }));
+  Object.keys(rar).filter(r => rar[r] >= 6).forEach(r => P.push({ label: r + "★ items", test: i => i.rar == r }));
+  Object.keys(tags).filter(t => tags[t] >= 6).forEach(t => P.push({ label: "Tag: " + t, test: i => (i.tags || []).includes(t) }));
+  Object.keys(cats).filter(c => cats[c] >= 6).forEach(c => P.push({ label: "Category: " + c, test: i => i.cat === c }));
+  return { P, pool: ITEMS };
+}
+function cnGen(mode) {
+  const { P, pool } = cnProps(mode); P.forEach(p => p.m = pool.filter(p.test));
+  const ok = P.filter(p => p.m.length >= 4);
+  for (let t = 0; t < 60 && ok.length >= 4; t++) {
+    const pick = shuffle(ok).slice(0, 4), got = [];
+    for (const p of pick) {
+      const others = pick.filter(q => q !== p), c = shuffle(p.m).slice(0, 120).filter(e => !others.some(q => q.test(e)));
+      if (c.length < 4) break; got.push(c.slice(0, 4));
+    }
+    if (got.length === 4) return { mode, groups: pick.map((p, i) => ({ label: p.label, items: got[i] })) };
+  }
+  return null;
+}
+function cnStart() {
+  for (let t = 0; t < 6; t++) {
+    const mode = Math.random() < .5 && ITEMS.length > 50 ? "item" : "suit", g = cnGen(mode);
+    if (g) { Object.assign(CN, { groups: g.groups, mode, sel: new Set(), solved: [], miss: 0, over: false }); CN.tiles = shuffle(g.groups.flatMap((gr, gi) => gr.items.map(e => ({ e, gi })))); $("cnMsg").textContent = ""; return cnDraw(); }
+  }
+  $("cnMsg").textContent = "Couldn't build a puzzle from the data.";
+}
+function cnDraw() {
+  const live = CN.tiles.filter(t => !CN.solved.includes(t.gi));
+  $("cnSolved").innerHTML = CN.solved.map(gi => `<div class="cnrow" style="background:${CN_COL[gi]}">${esc(CN.groups[gi].label)}<div style="font-weight:600;font-size:.72rem">${CN.groups[gi].items.map(e => esc(e.name)).join(" · ")}</div></div>`).join("");
+  $("cnGrid").innerHTML = live.map((t, i) => `<button class="cnt${CN.sel.has(t) ? " sel" : ""}" data-i="${i}" title="${esc(t.e.name)}"><img src="${CN.mode === "suit" ? THUMB + encodeURIComponent(t.e.id) + ".png" : iconUrl(t.e.icon)}" alt=""><small>${esc(t.e.name)}</small></button>`).join("");
+  $("cnGrid").querySelectorAll(".cnt").forEach(b => b.onclick = () => { if (CN.over) return; const t = live[+b.dataset.i]; if (CN.sel.has(t)) CN.sel.delete(t); else if (CN.sel.size < 4) CN.sel.add(t); cnDraw(); });
+  $("cnGo").disabled = CN.over || CN.sel.size !== 4;
+  if (!CN.over) $("cnMsg").textContent = $("cnMsg").textContent.split(" · ")[0] + (CN.miss ? ` · ${"💖".repeat(4 - CN.miss)}${"🖤".repeat(CN.miss)}` : "");
+}
+$("cnGo").onclick = () => {
+  if (CN.over || CN.sel.size !== 4) return;
+  const t = [...CN.sel], cnt = [0, 0, 0, 0]; t.forEach(x => cnt[x.gi]++); const top = Math.max(...cnt);
+  if (top === 4) { CN.solved.push(cnt.indexOf(4)); $("cnMsg").textContent = "✓ " + CN.groups[cnt.indexOf(4)].label; if (CN.solved.length === 4) { CN.over = true; $("cnMsg").textContent = "🎉 Solved!" + (CN.miss ? "" : " Perfect!"); } }
+  else { CN.miss++; $("cnMsg").textContent = top === 3 ? "One away!" : "Not a group."; if (CN.miss >= 4) { CN.over = true; CN.solved = [0, 1, 2, 3]; $("cnMsg").textContent = "Out of tries. Here are the groups."; } }
+  CN.sel.clear(); cnDraw();
+};
+$("cnClear").onclick = () => { CN.sel.clear(); cnDraw(); };
+$("cnShuf").onclick = () => { CN.tiles = shuffle(CN.tiles); cnDraw(); };
+$("cnNew").onclick = cnStart;
 
-const GAMES = [["swipe", "Suit Swipe", swipeStart], ["nikkidle", "Nikkidle", () => ndStart(true)], ["match", "Flip & Match", null], ["match3", "Currency Crush", () => m3Level(M3.lvl)], ["mahjong", "Mahjong", mjStart], ["sort", "Wardrobe Sort", wsStart, 1], ["missing", "Missing Piece", mpStart, 1], ["suitsort", "Suit Item Sort", ssStart, 1], ["words", "Word Wheel", wdStart, 1], ["shadow", "Which Suit?", shStart, 1], ["duel", "Suit Duel", duStart], ["slide", "Slide Puzzle", () => slStart()], ["gridlock", "Wardrobe Gridlock", glStart, 1], ["sudoku", "Attribute Sudoku", sudStart, 1], ["hang", "Guess the Item", hgStart, 1], ["catch", "Type Catcher", () => { $("ctMsg").textContent = "Drag or move the mouse to steer. Press Start!"; ctHud(); }, 1], ["memory", "Suit Memory Grid", () => memStart()], ["category", "Category Collector", catStart, 1]];
+const HV = { g: [], tiers: [], pools: [], score: 0, over: false, maxed: false, type: "", best: +localStorage.getItem("hvBest") || 0 };
+const HV_LINES = { L: [[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15]], R: [[3,2,1,0],[7,6,5,4],[11,10,9,8],[15,14,13,12]], U: [[0,4,8,12],[1,5,9,13],[2,6,10,14],[3,7,11,15]], D: [[12,8,4,0],[13,9,5,1],[14,10,6,2],[15,11,7,3]] };
+const hvTile = lv => { const p = HV.pools[lv]; return { lv, it: p[Math.random() * p.length | 0] }; };
+function hvStart() {
+  const by = {};
+  ITEMS.forEach(i => { if (i.rar > 0 && i.type && i.type !== "Makeup") { const b = by[i.type] = by[i.type] || {}; (b[i.rar] = b[i.rar] || []).push(i); } });
+  const types = Object.keys(by).filter(t => Object.keys(by[t]).length >= 4);
+  if (!types.length) { $("hvMsg").textContent = "This needs item rarity data (data/ln.dat)."; return; }
+  HV.type = types[Math.random() * types.length | 0];
+  const rs = Object.keys(by[HV.type]).map(Number).sort((a, b) => a - b).slice(0, 6);
+  HV.tiers = rs; HV.pools = rs.map(r => by[HV.type][r]);
+  Object.assign(HV, { g: Array(16).fill(null), score: 0, over: false, maxed: false }); hvSpawn(); hvSpawn(); $("hvMsg").textContent = ""; hvDraw();
+}
+function hvSpawn() { const e = HV.g.map((t, i) => t ? -1 : i).filter(i => i >= 0); if (e.length) HV.g[e[Math.random() * e.length | 0]] = hvTile(Math.random() < .9 ? 0 : 1); }
+function hvDraw() {
+  $("hvBoard").innerHTML = HV.g.map(t => `<div class="hvc">${t ? `<div class="hvt" style="background:hsl(${330 + t.lv * 28} 80% ${88 - t.lv * 4}%)" title="${esc(t.it.name)}"><i style="background-image:url('${iconUrl(t.it.icon)}')"></i><b>${HV.tiers[t.lv]}★</b></div>` : ""}</div>`).join("");
+  $("hvInfo").textContent = `${HV.type} · Score ${HV.score} · Best ${HV.best}`;
+}
+function hvMove(dir) {
+  if (HV.over || !HV.tiers.length) return; const MAX = HV.tiers.length - 1; let moved = false;
+  HV_LINES[dir].forEach(idx => {
+    const vals = idx.map(i => HV.g[i]).filter(Boolean), out = [];
+    for (let k = 0; k < vals.length; k++) {
+      const a = vals[k], b = vals[k + 1];
+      if (b && a.lv === b.lv) {
+        k++;
+        if (a.lv < MAX) { out.push(hvTile(a.lv + 1)); HV.score += 2 ** (a.lv + 2); if (a.lv + 1 === MAX && !HV.maxed) { HV.maxed = true; $("hvMsg").textContent = `💖 You reached ${HV.tiers[MAX]}★! Keep going for a high score.`; } }
+        else { HV.score += 2 ** (a.lv + 3); $("hvMsg").textContent = `Two ${HV.tiers[MAX]}★ items vanished! Bonus points.`; }
+      } else out.push(a);
+    }
+    idx.forEach((gi, j) => { const nv = out[j] || null; if (HV.g[gi] !== nv) moved = true; HV.g[gi] = nv; });
+  });
+  if (!moved) return;
+  hvSpawn(); if (HV.score > HV.best) { HV.best = HV.score; try { localStorage.setItem("hvBest", HV.best); } catch (e) {} }
+  const full = HV.g.every(Boolean), canMerge = [...HV_LINES.L, ...HV_LINES.U].some(l => l.some((gi, j) => j && HV.g[gi] && HV.g[l[j - 1]] && HV.g[gi].lv === HV.g[l[j - 1]].lv));
+  if (full && !canMerge) { HV.over = true; $("hvMsg").textContent = "No moves left. Game over!"; }
+  hvDraw();
+}
+document.addEventListener("keydown", e => {
+  if (!$("g-heart").classList.contains("on")) return;
+  const d = { ArrowLeft: "L", a: "L", ArrowRight: "R", d: "R", ArrowUp: "U", w: "U", ArrowDown: "D", s: "D" }[e.key]; if (d) { e.preventDefault(); hvMove(d); }
+});
+let hvTouch = null;
+$("hvBoard").addEventListener("pointerdown", e => { hvTouch = { x: e.clientX, y: e.clientY }; });
+document.addEventListener("pointerup", e => {
+  if (!hvTouch) return; const dx = e.clientX - hvTouch.x, dy = e.clientY - hvTouch.y; hvTouch = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return; hvMove(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "R" : "L") : (dy > 0 ? "D" : "U"));
+});
+$("hvNew").onclick = hvStart;
+
+const VN = { crit: null, A: null, B: null, items: [], sel: null, checked: false };
+const vnTop = i => { let b = "", v = 0; for (const k in i.attrs || {}) if (i.attrs[k] > v) { v = i.attrs[k]; b = k; } return b; };
+function vnCrit() {
+  if (VN.crit) return VN.crit;
+  const C = [], add = (dim, label, test) => { const m = ITEMS.filter(test); if (m.length >= 12) C.push({ dim, label, m }); };
+  TYPES.filter(t => t !== "Makeup").forEach(t => add("type", t + " items", i => i.type === t));
+  [...new Set(ITEMS.map(i => i.rar).filter(Boolean))].forEach(r => add("rar", r + "★ items", i => i.rar === r));
+  [...new Set(ITEMS.flatMap(i => i.tags || []))].forEach(t => add("tag", "Tag: " + t, i => (i.tags || []).includes(t)));
+  [...new Set(ITEMS.map(i => i.cat).filter(Boolean))].forEach(c => add("cat", "Category: " + c, i => i.cat === c));
+  ATTRIBUTES.forEach(a => add("attr", "Top attribute: " + a.label, i => vnTop(i) === a.key));
+  return VN.crit = C;
+}
+function vnStart() {
+  const C = vnCrit(); $("vnMsg").textContent = "";
+  for (let t = 0; t < 400 && C.length > 1; t++) {
+    const A = C[Math.random() * C.length | 0], B = C[Math.random() * C.length | 0]; if (A.dim === B.dim) continue;
+    const inA = new Set(A.m), inB = new Set(B.m), mid = A.m.filter(i => inB.has(i)), l = A.m.filter(i => !inB.has(i)), r = B.m.filter(i => !inA.has(i));
+    if (mid.length < 2 || l.length < 3 || r.length < 3) continue;
+    const mk = (arr, n, z) => shuffle(arr).slice(0, n).map(it => ({ it, truth: z, zone: null }));
+    Object.assign(VN, { A, B, items: shuffle([...mk(l, 3, "L"), ...mk(r, 3, "R"), ...mk(mid, 2, "C")]), sel: null, checked: false }); return vnDraw();
+  }
+  $("vnMsg").textContent = "Not enough tag/rarity data to build a round (needs data/ln.dat).";
+}
+function vnDraw() {
+  $("vnA").textContent = VN.A.label; $("vnB").textContent = VN.B.label;
+  const chip = (o, i) => `<div class="vi${VN.sel === o ? " sel" : ""}${VN.checked ? (o.zone === o.truth ? " ok" : " no") : ""}" data-i="${i}" title="${esc(o.it.name)}" style="background-image:url('${iconUrl(o.it.icon)}')"></div>`;
+  const cap = { L: "Left only", C: "Both", R: "Right only" };
+  ["L", "C", "R"].forEach(z => $("vz" + z).innerHTML = `<div style="width:100%;text-align:center;opacity:.65">${cap[z]}</div>` + VN.items.map((o, i) => o.zone === z ? chip(o, i) : "").join(""));
+  $("vnTray").innerHTML = VN.items.map((o, i) => o.zone ? "" : chip(o, i)).join("");
+}
+let vnDown = null, vnGhost = null;
+$("g-venn").addEventListener("pointerdown", e => { const c = e.target.closest(".vi"); if (c && !VN.checked) vnDown = { i: +c.dataset.i, x: e.clientX, y: e.clientY, moved: false }; });
+document.addEventListener("pointermove", e => {
+  if (!vnDown) return;
+  if (!vnDown.moved) {
+    if (Math.hypot(e.clientX - vnDown.x, e.clientY - vnDown.y) < 8) return;
+    vnDown.moved = true; vnGhost = document.createElement("div"); vnGhost.className = "vi"; vnGhost.style.cssText = `position:fixed;z-index:9999;pointer-events:none;opacity:.9;background-image:url('${iconUrl(VN.items[vnDown.i].it.icon)}')`; document.body.appendChild(vnGhost);
+  }
+  vnGhost.style.left = e.clientX - 23 + "px"; vnGhost.style.top = e.clientY - 23 + "px";
+});
+document.addEventListener("pointerup", e => {
+  if (!vnDown) return; const d = vnDown; vnDown = null; if (vnGhost) { vnGhost.remove(); vnGhost = null; }
+  const o = VN.items[d.i];
+  if (d.moved) { const t = document.elementFromPoint(e.clientX, e.clientY), z = t && t.closest(".vz"); if (z) o.zone = z.dataset.z; else if (t && t.closest("#vnTray")) o.zone = null; VN.sel = null; }
+  else VN.sel = VN.sel === o ? null : o;
+  vnDraw();
+});
+$("g-venn").addEventListener("click", e => {  
+  if (!VN.sel || VN.checked || e.target.closest(".vi")) return;
+  const z = e.target.closest(".vz"); if (z) { VN.sel.zone = z.dataset.z; VN.sel = null; vnDraw(); }
+  else if (e.target.closest("#vnTray")) { VN.sel.zone = null; VN.sel = null; vnDraw(); }
+});
+$("vnCheck").onclick = () => {
+  if (VN.checked) return; if (VN.items.some(o => !o.zone)) { $("vnMsg").textContent = "Place every item first."; return; }
+  VN.checked = true; const n = VN.items.filter(o => o.zone === o.truth).length;
+  $("vnMsg").textContent = n === VN.items.length ? "🎉 Perfect!" : `${n}/${VN.items.length} correct. Green = right, red = wrong.`; vnDraw();
+};
+$("vnNew").onclick = vnStart;
+
+const HUB = { swipe: ["", "Quick"], nikkidle: ["", "Guess"], match: ["", "Memory"], match3: ["", "Arcade"], mahjong: ["", "Puzzle"], sort: ["", "Quick"], missing: ["", "Guess"], suitsort: ["", "Quick"], words: ["", "Puzzle"], shadow: ["", "Guess"], duel: ["", "Quick"], slide: ["", "Puzzle"], gridlock: ["", "Puzzle"], sudoku: ["", "Puzzle"], hang: ["", "Guess"], catch: ["", "Arcade"], memory: ["", "Memory"], category: ["", "Puzzle"], conn: ["", "Puzzle"], heart: ["", "Arcade"], venn: ["", "Puzzle"], ladder: ["", "Puzzle"], bingo: ["", "Quick"], odd: ["", "Guess"], puzzle: ["", "Puzzle"], solitaire: ["", "Puzzle"], tower: ["", "Arcade"], alchemy: ["", "Puzzle"], uno: ["", "Puzzle"], circuit: ["", "Puzzle"], hunt: ["", "Puzzle"] };
+const HUB_CATS = ["All", "Puzzle", "Guess", "Arcade", "Quick", "Memory"];
+let hubCat = "All";
+const lsList = k => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch (e) { return []; } };
+function showHub() {
+  document.querySelectorAll(".game").forEach(g => g.classList.remove("on"));
+  $("hub").hidden = false; $("gameBar").hidden = true; $("status").hidden = true;
+  history.replaceState(null, "", location.pathname + location.search); hubDraw(); window.scrollTo(0, 0);
+}
+function hubDraw() {
+  const q = $("hubQ").value.trim().toLowerCase(), fav = lsList("hubFav"), rec = lsList("hubRecent"), byId = id => GAMES.find(g => g[0] === id);
+  $("hubCats").innerHTML = HUB_CATS.map(c => `<button class="btn" data-c="${c}" aria-pressed="${c === hubCat}">${c}</button>`).join("");
+  const card = g => `<div class="hcard" data-id="${g[0]}" role="button" tabindex="0"><span class="fav${fav.includes(g[0]) ? " on" : ""}" data-fav="${g[0]}" aria-label="Favorite">${fav.includes(g[0]) ? "★" : "☆"}</span><span class="e">${(HUB[g[0]] || [""])[0]}</span>${esc(g[1])}</div>`;
+  const sect = (t, a) => a.length ? `<h3 style="margin:12px 0 6px">${t}</h3><div class="hubgrid">${a.map(card).join("")}</div>` : "";
+  const list = GAMES.filter(g => (hubCat === "All" || (HUB[g[0]] || [])[1] === hubCat) && (!q || g[1].toLowerCase().includes(q)));
+  const top = !q && hubCat === "All";
+  $("hubList").innerHTML = (top ? sect("★ Favorites", fav.map(byId).filter(Boolean)) + sect("Recently played", rec.map(byId).filter(Boolean).slice(0, 4)) : "") + sect(top ? "All games" : "Games", list) || '<p class="muted">No games match.</p>';
+  $("hubCats").querySelectorAll(".btn").forEach(b => b.onclick = () => { hubCat = b.dataset.c; hubDraw(); });
+  $("hubList").querySelectorAll(".hcard").forEach(c => c.onclick = e => {
+    const f = e.target.closest("[data-fav]");
+    if (f) { const a = lsList("hubFav"), i = a.indexOf(f.dataset.fav); if (i >= 0) a.splice(i, 1); else a.push(f.dataset.fav); try { localStorage.setItem("hubFav", JSON.stringify(a)); } catch (x) {} hubDraw(); }
+    else openGame(c.dataset.id);
+  });
+}
+$("hubQ").oninput = hubDraw; $("hubBack").onclick = showHub;
+
+const LD = { tiles: [], sorted: [], locked: [], sel: -1, mode: "suit", tries: 0 };
+function ladStart() {
+  const by = {}; let mode = Math.random() < .5 && ITEMS.length > 50 ? "item" : "suit", six = [];
+  const group = (arr, f) => arr.forEach(e => { const k = f(e); if (k) (by[k] = by[k] || []).push(e); });
+  group(mode === "suit" ? SUITS : ITEMS, e => mode === "suit" ? e.items.length : e.rar);
+  const ks = Object.keys(by); if (ks.length < 4) { $("ldMsg").textContent = "Not enough data for this game."; return; }
+  six = shuffle(ks).slice(0, 6).map(k => ({ e: by[k][Math.random() * by[k].length | 0], v: +k }));
+  LD.mode = mode; LD.sorted = six.slice().sort((a, b) => a.v - b.v);
+  do LD.tiles = shuffle(six); while (LD.tiles.every((t, i) => t.v === LD.sorted[i].v));
+  LD.locked = Array(six.length).fill(false); LD.sel = -1; LD.tries = 0; $("ldMsg").textContent = "";
+  $("ldRule").textContent = mode === "suit" ? "Order the suits: FEWEST pieces → MOST pieces" : "Order the items: LOWEST ★ → HIGHEST ★"; ladDraw();
+}
+function ladDraw() {
+  $("ldRow").innerHTML = LD.tiles.map((t, i) => `<button class="cnt${LD.sel === i ? " sel" : ""}${LD.locked[i] ? " ldlock" : ""}" data-i="${i}" title="${esc(t.e.name)}"><img src="${LD.mode === "suit" ? THUMB + encodeURIComponent(t.e.id) + ".png" : iconUrl(t.e.icon)}" alt=""><small>${esc(t.e.name)}</small>${LD.locked[i] ? `<b>${t.v}${LD.mode === "suit" ? " pcs" : "★"}</b>` : ""}</button>`).join("");
+  $("ldRow").querySelectorAll(".cnt").forEach(b => b.onclick = () => {
+    const i = +b.dataset.i; if (LD.locked[i] || LD.locked.every(Boolean)) return;
+    if (LD.sel < 0) LD.sel = i; else if (LD.sel === i) LD.sel = -1; else { [LD.tiles[LD.sel], LD.tiles[i]] = [LD.tiles[i], LD.tiles[LD.sel]]; LD.sel = -1; }
+    ladDraw();
+  });
+}
+$("ldCheck").onclick = () => {
+  if (LD.locked.every(Boolean)) return; LD.tries++;
+  LD.tiles.forEach((t, i) => { if (t.v === LD.sorted[i].v) LD.locked[i] = true; });
+  const n = LD.locked.filter(Boolean).length;
+  $("ldMsg").textContent = n === LD.tiles.length ? `🎉 Sorted in ${LD.tries} check${LD.tries > 1 ? "s" : ""}!` : `${n}/${LD.tiles.length} in the right place`; ladDraw();
+};
+$("ldNew").onclick = ladStart;
+
+const BG = { board: [], marked: new Set(), rules: [], rule: null, miss: 0, over: false };
+function bgRuleSet(pool) {
+  const R = [], cats = [...new Set(pool.map(x => x.cat).filter(Boolean))];
+  cats.forEach(c => R.push({ label: `is a ${catName(c)} suit`, test: x => x.cat === c }));
+  [[">", 8], [">", 12], ["<=", 6]].forEach(([o, n]) => R.push({ label: o === ">" ? `has more than ${n} pieces` : `has ${n} pieces or fewer`, test: x => o === ">" ? x.items.length > n : x.items.length <= n }));
+  R.push({ label: "includes a Makeup item", test: x => suitItems(x).some(i => i.type === "Makeup") });
+  R.push({ label: "has an even number of pieces", test: x => x.items.length % 2 === 0 }, { label: "has an odd number of pieces", test: x => x.items.length % 2 === 1 });
+  return shuffle(R.filter(r => pool.filter(r.test).length >= 1));
+}
+function bgStart() {
+  const pool = shuffle(SUITS).slice(0, 25); if (pool.length < 25) { $("bgMsg").textContent = "Needs at least 25 suits."; return; }
+  Object.assign(BG, { board: pool, marked: new Set(), rules: bgRuleSet(pool), rule: null, miss: 0, over: false }); $("bgMsg").textContent = ""; bgNext();
+}
+function bgNext() {
+  if (BG.over) return;
+  const left = r => BG.board.filter((x, k) => !BG.marked.has(k) && r.test(x)).length;
+  if (BG.rule && left(BG.rule)) BG.rules.push(BG.rule);
+  if (!BG.rules.some(left)) BG.rules = bgRuleSet(BG.board);
+  let i = BG.rules.findIndex(r => r !== BG.rule && left(r)); if (i < 0) i = BG.rules.findIndex(left);
+  BG.rule = i >= 0 ? BG.rules.splice(i, 1)[0] : null; bgDraw();
+}
+function bgDraw() {
+  const n = BG.rule ? BG.board.filter((x, k) => !BG.marked.has(k) && BG.rule.test(x)).length : 0;
+  $("bgRule").textContent = BG.rule ? `Tap every suit that ${BG.rule.label} (${n} left)` : "Press New board to play again.";
+  $("bgGrid").innerHTML = BG.board.map((x, i) => `<button class="cnt${BG.marked.has(i) ? " sel" : ""}" data-i="${i}" title="${esc(x.name)}" style="position:relative"><img src="${THUMB + encodeURIComponent(x.id)}.png" alt="">${BG.marked.has(i) ? '<b style="position:absolute;top:1px;right:4px;color:var(--good);font-size:1rem">✓</b>' : ""}</button>`).join("");
+  $("bgGrid").querySelectorAll(".cnt").forEach(b => b.onclick = () => {
+    const i = +b.dataset.i; if (BG.over || BG.marked.has(i) || !BG.rule) return;
+    if (!BG.rule.test(BG.board[i])) { BG.miss++; $("bgMsg").textContent = `✗ ${BG.board[i].name} doesn't match. Misses: ${BG.miss}`; return; }
+    BG.marked.add(i); $("bgMsg").textContent = "";
+    const L = []; for (let k = 0; k < 5; k++) { L.push([0, 1, 2, 3, 4].map(c => k * 5 + c), [0, 1, 2, 3, 4].map(r => r * 5 + k)); }
+    L.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]);
+    if (L.some(l => l.every(c => BG.marked.has(c)))) { BG.over = true; $("bgMsg").textContent = `BINGO! Misses: ${BG.miss}`; bgDraw(); return; }
+    if (!BG.board.some((x, k) => !BG.marked.has(k) && BG.rule.test(x))) bgNext(); else bgDraw();
+  });
+}
+$("bgNext").onclick = bgNext; $("bgNew").onclick = bgStart;
+
+const OD = { t: 60, score: 0, over: true, lock: false, timer: 0, best: +localStorage.getItem("odBest") || 0 };
+function odInfo() { $("odInfo").textContent = `⏱ ${Math.max(0, OD.t).toFixed(0)}s · Score ${OD.score} · Best ${OD.best}`; }
+function odStart() {
+  clearInterval(OD.timer); Object.assign(OD, { t: 60, score: 0, over: false, lock: false }); $("odGo").textContent = "Restart"; $("odMsg").textContent = ""; odNext(); odInfo();
+  OD.timer = setInterval(() => { if (OD.over || !$("g-odd").classList.contains("on")) return; OD.t -= .1; if (OD.t <= 0) odEnd(); odInfo(); }, 100);
+}
+function odEnd() { OD.over = true; clearInterval(OD.timer); if (OD.score > OD.best) { OD.best = OD.score; try { localStorage.setItem("odBest", OD.best); } catch (e) {} } $("odMsg").textContent = `Time's up! Score ${OD.score}`; $("odOpts").innerHTML = ""; odInfo(); }
+function odNext() {
+  const C = vnCrit(); if (C.length < 1) { $("odMsg").textContent = "Needs item data (data/ln.dat)."; return; }
+  const c = C[Math.random() * C.length | 0]; c.s = c.s || new Set(c.m); let odd; do odd = ITEMS[Math.random() * ITEMS.length | 0]; while (c.s.has(odd));
+  const opts = shuffle([...shuffle(c.m).slice(0, 3), odd]); OD.lock = false;
+  $("odOpts").innerHTML = opts.map(o => `<button class="opt" style="width:130px"><img src="${iconUrl(o.icon)}" alt=""><small>${esc(o.name)}</small></button>`).join("");
+  $("odOpts").querySelectorAll("button").forEach((b, i) => b.onclick = () => {
+    if (OD.lock || OD.over) return; OD.lock = true; const ok = opts[i] === odd;
+    if (ok) { OD.score++; OD.t = Math.min(90, OD.t + 2); } else OD.t -= 5;
+    b.classList.add(ok ? "good" : "bad"); $("odMsg").textContent = (ok ? "✓ " : "✗ ") + "Rule: " + c.label.replace(" items", "") + " (the odd one was " + odd.name + ")";
+    odInfo(); if (OD.t <= 0) return odEnd(); setTimeout(() => { if (!OD.over) odNext(); }, 1100);
+  });
+}
+$("odGo").onclick = odStart;
+
+const PZ = { n: [3, 4, 5].includes(+localStorage.getItem("pzN")) ? +localStorage.getItem("pzN") : 3, files: null, url: "", w: 0, h: 0, cw: 0, ch: 0, pieces: [], placed: [], sel: -1, miss: 0, t0: 0, done: false, tok: 0 };
+const PZ_BASE = "https://cdn.jsdelivr.net/gh/V1si0n-LNpr3D1cf0r/mn-dump-suits@main/";
+async function pzList() {
+  if (PZ.files) return PZ.files;
+  try { const c = JSON.parse(sessionStorage.getItem("pzList") || "null"); if (c && c.length) return PZ.files = c; } catch (e) {}
+  const src = [["https://data.jsdelivr.com/v1/packages/gh/V1si0n-LNpr3D1cf0r/mn-dump-suits@main?structure=flat", j => (j.files || []).map(f => ({ n: String(f.name).replace(/^\//, ""), s: f.size }))],
+    ["https://data.jsdelivr.com/v1/package/gh/V1si0n-LNpr3D1cf0r/mn-dump-suits@main/flat", j => (j.files || []).map(f => ({ n: String(f.name).replace(/^\//, ""), s: f.size }))],
+    ["https://api.github.com/repos/V1si0n-LNpr3D1cf0r/mn-dump-suits/git/trees/main?recursive=1", j => (j.tree || []).filter(t => t.type === "blob").map(t => ({ n: t.path, s: t.size }))]];
+  for (const [u, f] of src) {
+    try { const r = await fetch(u); if (!r.ok) continue; const l = f(await r.json()).filter(x => /\.(png|jpe?g|webp)$/i.test(x.n) && x.s <= 2.5e6);
+      if (l.length) { try { sessionStorage.setItem("pzList", JSON.stringify(l)); } catch (e) {} return PZ.files = l; } } catch (e) {}
+  }
+  return PZ.files = [];
+}
+async function pzStart(n) {
+  if (n) { PZ.n = n; try { localStorage.setItem("pzN", n); } catch (e) {} }
+  const tok = ++PZ.tok; $("pzMsg").textContent = "Loading a picture…"; $("pzBoard").innerHTML = ""; $("pzTray").innerHTML = "";
+  const list = await pzList(); let img = null, url = "";
+  for (let t = 0; t < 6 && !img; t++) {
+    url = list.length ? PZ_BASE + list[Math.random() * list.length | 0].n.split("/").map(encodeURIComponent).join("/") : THUMB + encodeURIComponent(SUITS[Math.random() * SUITS.length | 0].id) + ".png";
+    img = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = url; });
+  }
+  if (tok !== PZ.tok) return;
+  if (!img) { $("pzMsg").textContent = "Couldn't load a picture. Check your connection."; return; }
+  const N = PZ.n, k = Math.min(Math.max(240, $("g-puzzle").clientWidth - 60) / img.naturalWidth, Math.min(480, innerHeight * .55) / img.naturalHeight);
+  const W = Math.max(N, Math.round(img.naturalWidth * k / N)) * N, H = Math.max(N, Math.round(img.naturalHeight * k / N)) * N;
+  Object.assign(PZ, { url, w: W, h: H, cw: W / N, ch: H / N, pieces: shuffle([...Array(N * N).keys()]), placed: Array(N * N).fill(false), sel: -1, miss: 0, t0: Date.now(), done: false });
+  $("pzMsg").textContent = ""; pzDraw();
+}
+function pzDraw() {
+  const N = PZ.n, B = $("pzBoard");
+  document.querySelectorAll("#pzSizes .btn").forEach(b => b.setAttribute("aria-pressed", +b.dataset.n === N));
+  B.style.gridTemplateColumns = `repeat(${N},${PZ.cw}px)`; B.style.gridTemplateRows = `repeat(${N},${PZ.ch}px)`; B.style.width = PZ.w + "px"; B.style.height = PZ.h + "px";
+  const st = (v, f) => `background-image:url('${PZ.url}');background-size:${PZ.w * f}px ${PZ.h * f}px;background-position:${-(v % N) * PZ.cw * f}px ${-Math.floor(v / N) * PZ.ch * f}px`;
+  B.innerHTML = Array.from({ length: N * N }, (_, i) => `<button class="pzb" data-i="${i}" ${PZ.placed[i] ? `style="${st(i, 1)};border-style:solid"` : ""} aria-label="Box ${i + 1}"></button>`).join("");
+  B.querySelectorAll(".pzb").forEach(b => b.onclick = () => pzTry(+b.dataset.i, b));
+  const f = Math.min(1, 72 / Math.max(PZ.cw, PZ.ch));
+  $("pzTray").innerHTML = PZ.pieces.filter(v => !PZ.placed[v]).map(v => `<button class="pzp${PZ.sel === v ? " sel" : ""}" data-v="${v}" style="width:${PZ.cw * f}px;height:${PZ.ch * f}px;${st(v, f)}"></button>`).join("");
+  $("pzTray").querySelectorAll(".pzp").forEach(b => b.onclick = () => { const v = +b.dataset.v; PZ.sel = PZ.sel === v ? -1 : v; pzDraw(); });
+}
+function pzTry(i, btn) {
+  if (PZ.done || PZ.placed[i]) return;
+  if (PZ.sel < 0) { $("pzMsg").textContent = "Tap a puzzle piece first."; return; }
+  if (PZ.sel !== i) { PZ.miss++; $("pzMsg").textContent = "Not there! Misses: " + PZ.miss; btn.classList.add("shake"); return; }
+  PZ.placed[i] = true; PZ.sel = -1; $("pzMsg").textContent = "";
+  if (PZ.placed.every(Boolean)) { PZ.done = true; $("pzMsg").textContent = `🎉 Complete in ${Math.round((Date.now() - PZ.t0) / 1000)}s with ${PZ.miss} miss${PZ.miss === 1 ? "" : "es"}!`; }
+  pzDraw();
+}
+$("pzHint").onclick = () => { if (PZ.done) return; const v = PZ.sel >= 0 ? PZ.sel : PZ.pieces.find(x => !PZ.placed[x]); const b = $("pzBoard").querySelector(`.pzb[data-i="${v}"]`); if (b) b.classList.add("hint"); };
+$("pzPeek").onclick = () => { const B = $("pzBoard"); B.style.backgroundImage = `url('${PZ.url}')`; B.style.backgroundSize = "100% 100%"; setTimeout(() => { B.style.backgroundImage = ""; }, 1500); };
+$("pzNew").onclick = () => pzStart();
+document.querySelectorAll("#pzSizes .btn").forEach(b => b.onclick = () => pzStart(+b.dataset.n));
+
+const TW = { floor: 1, stamina: 5, hand: [], picked: new Set(), a: "", b: "", best: +localStorage.getItem("twBest") || 0, over: false };
+function twPairLegal(a,b,rule){if(!rule||rule==='any')return true;if(rule==='different')return a.type!==b.type;if(rule==='same')return a.type===b.type;if(rule==='rarity')return a.rar!==b.rar;return true;}
+function twStart() { Object.assign(TW, { floor: 1, stamina: 5, over: false }); twFloor(); }
+function twFloor() {
+  if (TW.stamina <= 0) { TW.over = true; $("twMsg").innerHTML = `The climb ended on floor ${TW.floor - 1}. <button class="btn primary" id="twAgain">Try again</button>`; $("twAgain").onclick = twStart; return; }
+  const attrs = shuffle(ATTRIBUTES).slice(0, 2); TW.a = attrs[0].key; TW.b = attrs[1].key;
+  const difficulty = Math.min(.975, .68 + (TW.floor - 1) * .012);
+  const maxRarity = TW.floor >= 24 ? 2 : TW.floor >= 16 ? 3 : TW.floor >= 10 ? 4 : TW.floor >= 6 ? 5 : 6;
+  const rule = TW.floor < 4 ? 'any' : ['different','same','rarity'][(TW.floor-4)%3];
+  const candidates=ITEMS.filter(i=>i.icon&&i.rar>0&&i.rar<=maxRarity&&i.attrs);
+  let hand=[],legal=[];
+  for(let tries=0;tries<80;tries++){
+    hand=shuffle(candidates).slice(0,5);legal=[];
+    for(let i=0;i<hand.length;i++)for(let j=i+1;j<hand.length;j++)if(twPairLegal(hand[i],hand[j],rule))legal.push([hand[i],hand[j]]);
+    if(legal.length)break;
+  }
+  if(!legal.length){
+    let fallback=null;
+    for(let i=0;i<candidates.length&&!fallback;i++)for(let j=i+1;j<candidates.length;j++)if(twPairLegal(candidates[i],candidates[j],rule)){fallback=[candidates[i],candidates[j]];break;}
+    if(fallback){hand=[...fallback,...shuffle(candidates.filter(x=>x.id!==fallback[0].id&&x.id!==fallback[1].id)).slice(0,3)];legal=[fallback];}
+    else{TW.rule='any';hand=shuffle(candidates).slice(0,5);for(let i=0;i<hand.length;i++)for(let j=i+1;j<hand.length;j++)legal.push([hand[i],hand[j]]);}
+  }
+  const pairScore=pair=>pair.reduce((n,it)=>n+(Number(it.attrs[TW.a])||0)+(Number(it.attrs[TW.b])||0),0);
+  const bestPair=Math.max(1,...legal.map(pairScore));
+  TW.hand=hand;TW.picked=new Set();TW.rule=rule;TW.target=Math.ceil(bestPair*difficulty);TW.difficulty=difficulty;TW.maxRarity=maxRarity;
+  const ruleText=rule==='different'?'Your two items must be different slots.':rule==='same'?'Your two items must be the same slot.':rule==='rarity'?'Your two items must have different rarities.':'No pairing restriction yet.';
+  $("twBoss").innerHTML = `<b>Floor ${TW.floor} Boss</b><p>Demands: <b>${attrs[0].label}</b> + <b>${attrs[1].label}</b></p><p>Required combined score: <b>${TW.target}</b><br><small>Difficulty: ${Math.round(difficulty*100)}% · Maximum rarity: ${maxRarity}★</small></p><p><b>Boss rule:</b> ${ruleText}</p>`;
+  $("twMsg").textContent = "Choose exactly two items that obey the boss rule."; twDraw();
+}
+function twDraw() {
+  $("twFloor").textContent = `Floor ${TW.floor}`; $("twStamina").textContent = "♥".repeat(TW.stamina) + "♡".repeat(5-TW.stamina); $("twBest").textContent = `Best: ${TW.best}`;
+  $("twHand").innerHTML = TW.hand.map((it,i)=>`<button class="ng-card${TW.picked.has(i)?" sel":""}" data-i="${i}"><img src="${iconUrl(it.icon)}" alt=""><b>${esc(it.name)}</b><small>${it.rar}★ · ${esc(it.type)}</small><small>${TW.a.toUpperCase()} ${it.attrs[TW.a]||0} + ${TW.b.toUpperCase()} ${it.attrs[TW.b]||0}</small></button>`).join("");
+  $("twHand").querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(TW.picked.has(i))TW.picked.delete(i);else if(TW.picked.size<2)TW.picked.add(i);twDraw();});
+  $("twFight").disabled = TW.picked.size !== 2 || TW.over;
+}
+$("twFight").onclick = () => {
+  if(TW.picked.size!==2||TW.over)return;
+  const chosen=[...TW.picked].map(i=>TW.hand[i]);
+  if(!twPairLegal(chosen[0],chosen[1],TW.rule)){$("twMsg").textContent=TW.rule==='different'?'Choose two different item slots.':TW.rule==='same'?'Choose two items from the same slot.':'Choose two items with different rarities.';return;}
+  const score=chosen.reduce((n,it)=>n+(Number(it.attrs[TW.a])||0)+(Number(it.attrs[TW.b])||0),0);
+  if(score>=TW.target){TW.floor++;TW.best=Math.max(TW.best,TW.floor-1);try{localStorage.setItem("twBest",TW.best)}catch(e){}$("twMsg").textContent=`Victory! Your pair scored ${score}/${TW.target}. On to the next floor!`;setTimeout(()=>{if($("g-tower").classList.contains("on")&&!TW.over)twFloor()},850);}
+  else{TW.stamina--; $("twMsg").textContent=`Not enough! Your pair scored ${score}/${TW.target}. You lost a heart.`;setTimeout(()=>{if($("g-tower").classList.contains("on"))twFloor()},950);}
+};
+$("twClear").onclick=()=>{TW.picked.clear();twDraw();}; $("twNew").onclick=twStart;
+
+const DED={round:0,score:0,best:+localStorage.getItem("dedBest")||0,options:[],answer:null,lock:true};
+function dedStart(){Object.assign(DED,{round:0,score:0,lock:false});dedNext();}
+function dedNext(){
+ if(DED.round>=10){DED.lock=true;DED.best=Math.max(DED.best,DED.score);try{localStorage.setItem("dedBest",DED.best)}catch(e){}$("dedMsg").innerHTML=`Finished: ${DED.score}/10 solved. <button class="btn primary" id="dedAgain">Play again</button>`;$("dedAgain").onclick=dedStart;dedDraw();return;}
+ const pool=shuffle(ITEMS.filter(i=>i.icon&&i.rar>=1&&i.rar<=6&&i.type));
+ let target=null, clues=[];
+ for(const it of pool.slice(0,180)){
+   const candidates=[
+    {text:`It is a <b>${esc(it.type)}</b> item.`,test:x=>x.type===it.type},
+    {text:`Its rarity is <b>${it.rar}★</b>.`,test:x=>x.rar===it.rar},
+    ...ATTRIBUTES.map(a=>({text:`Its <b>${esc(a.label)}</b> score is <b>${it.attrs?.[a.key]||0}</b>.`,test:x=>(x.attrs?.[a.key]||0)===(it.attrs?.[a.key]||0)})),
+    ...(it.tags||[]).map(t=>({text:`It has the tag <b>${esc(t)}</b>.`,test:x=>(x.tags||[]).includes(t)}))
+   ];
+   const chosen=shuffle(candidates).slice(0,Math.min(4,candidates.length));
+   const matches=pool.filter(x=>chosen.every(c=>c.test(x)));
+   if(matches.length===1){target=it;clues=chosen;break;}
+ }
+ if(!target){target=pool[0];clues=[{text:`It is a <b>${esc(target.type)}</b> item.`,test:x=>x.type===target.type},{text:`Its rarity is <b>${target.rar}★</b>.`,test:x=>x.rar===target.rar},...ATTRIBUTES.slice(0,4).map(a=>({text:`Its <b>${esc(a.label)}</b> score is <b>${target.attrs?.[a.key]||0}</b>.`,test:x=>(x.attrs?.[a.key]||0)===(target.attrs?.[a.key]||0)}))];}
+ const decoys=shuffle(pool.filter(x=>x.id!==target.id)).slice(0,8);DED.answer=target;DED.options=shuffle([target,...decoys]);DED.clues=clues;DED.lock=false;$("dedClues").innerHTML=`<b>Clues</b><ol>${clues.map(c=>`<li>${c.text}</li>`).join("")}</ol>`;$("dedMsg").textContent="One item matches every clue. Which is it?";dedDraw();
+}
+function dedDraw(){$("dedRound").textContent=`Puzzle ${Math.min(DED.round+1,10)} / 10`;$ ("dedScore").textContent=`Solved: ${DED.score}`;$("dedBest").textContent=`Best: ${DED.best}`;$("dedOptions").innerHTML=DED.options.map((it,i)=>`<button class="ng-card" data-i="${i}" ${DED.lock?"disabled":""}><img src="${iconUrl(it.icon)}" alt=""><b>${esc(it.name)}</b><small>${it.rar}★ · ${esc(it.type)}</small></button>`).join("");$("dedOptions").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(DED.lock)return;DED.lock=true;const it=DED.options[+b.dataset.i],ok=it.id===DED.answer.id;if(ok)DED.score++;b.classList.add(ok?"good":"bad");$("dedMsg").textContent=ok?"Correct! Every clue fits this item.":`Not quite! The answer was ${DED.answer.name}.`;DED.round++;setTimeout(dedNext,1100);});}
+$("dedNew").onclick=dedStart;
+
+const EQ={round:0,score:0,best:+localStorage.getItem("eqBest")||0,options:[],answer:null,lock:true};
+function eqStart(){Object.assign(EQ,{round:0,score:0,lock:false});eqNext();}
+function eqNext(){
+ if(EQ.round>=10){EQ.lock=true;EQ.best=Math.max(EQ.best,EQ.score);try{localStorage.setItem("eqBest",EQ.best)}catch(e){}$("eqMsg").innerHTML=`Equation set complete: ${EQ.score}/10. <button class="btn primary" id="eqAgain">Try again</button>`;$("eqAgain").onclick=eqStart;eqDraw();return;}
+ const attrs=shuffle(ATTRIBUTES).slice(0,2),pool=shuffle(ITEMS.filter(i=>i.icon&&i.rar>0&&i.attrs));
+ const target=pool[0],value=(target.attrs?.[attrs[0].key]||0)+(target.attrs?.[attrs[1].key]||0);
+ EQ.answer=target;EQ.attrs=attrs;EQ.value=value;EQ.options=shuffle([target,...shuffle(pool.filter(i=>i.id!==target.id)).slice(0,8)]);EQ.lock=false;
+ $("eqClue").innerHTML=`<b>${esc(attrs[0].label)} + ${esc(attrs[1].label)} = ${value}</b><p class="muted">Choose an item whose two Scorer values add up to ${value}.</p>`;$("eqMsg").textContent="Check the values carefully!";eqDraw();
+}
+function eqDraw(){$("eqRound").textContent=`Round ${Math.min(EQ.round+1,10)} / 10`;$ ("eqScore").textContent=`Score: ${EQ.score}`;$("eqBest").textContent=`Best: ${EQ.best}`;$("eqOptions").innerHTML=EQ.options.map((it,i)=>`<button class="ng-card" data-i="${i}" ${EQ.lock?"disabled":""}><img src="${iconUrl(it.icon)}" alt=""><b>${esc(it.name)}</b><small>${esc(EQ.attrs?.[0].label||"")} ${it.attrs?.[EQ.attrs?.[0].key]||0} + ${esc(EQ.attrs?.[1].label||"")} ${it.attrs?.[EQ.attrs?.[1].key]||0}</small></button>`).join("");$("eqOptions").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(EQ.lock)return;EQ.lock=true;const it=EQ.options[+b.dataset.i],ok=(it.attrs?.[EQ.attrs[0].key]||0)+(it.attrs?.[EQ.attrs[1].key]||0)===EQ.value;if(ok)EQ.score++;b.classList.add(ok?"good":"bad");$("eqMsg").textContent=ok?"Exactly! The equation balances.":`Not quite. ${EQ.answer.name} is one correct answer.`;EQ.round++;setTimeout(eqNext,1050);});}
+$("eqNew").onclick=eqStart;
+
+const FLOW={size:5,pairs:[],paths:{},active:null,busy:false};
+const FLOW_COLORS=["#e8749f","#7f8fe0","#4fae7d","#d99a3d","#9a6fd0","#4fb3c9","#d96a6a","#7fae4f"];
+function flowStart(){FLOW.size=5;FLOW.busy=true;FLOW.active=null;FLOW.paths={};$("flowMsg").textContent="Creating puzzle…";flowGenerate();}
+function flowGenerate(){
+  const size=FLOW.size,pairCount=4;
+  for(let attempt=0;attempt<100;attempt++){
+    const cells=[];for(let y=0;y<size;y++)for(let x=0;x<size;x++)cells.push({x,y});
+    const endpoints=shuffle(cells).slice(0,pairCount*2),pairs=[],occupied=new Set();
+    let ok=true;
+    for(let i=0;i<pairCount;i++){
+      const a=endpoints[i*2],b=endpoints[i*2+1],path=flowFindPath(a,b,occupied,size);
+      if(!path){ok=false;break;}
+      pairs.push({id:i,a,b,path});path.forEach(c=>occupied.add(c.x+","+c.y));
+    }
+    if(ok){FLOW.pairs=pairs;FLOW.paths={};FLOW.active=null;FLOW.busy=false;flowDraw();$("flowInfo").textContent=`Connect ${pairCount} matching pairs`;$("flowMsg").textContent="";return;}
+  }
+  FLOW.pairs=[];FLOW.busy=false;$("flowInfo").textContent="Could not create a puzzle. Try again.";flowDraw();
+}
+function flowFindPath(start,goal,occupied,size){
+  const key=c=>c.x+","+c.y,q=[[start]],seen=new Set([key(start)]);
+  while(q.length){
+    const path=q.shift(),cur=path[path.length-1];
+    if(cur.x===goal.x&&cur.y===goal.y)return path;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nx=cur.x+dx,ny=cur.y+dy;
+      if(nx<0||ny<0||nx>=size||ny>=size)continue;
+      const next={x:nx,y:ny},k=key(next);
+      if(seen.has(k))continue;
+      if(occupied.has(k)&&k!==key(goal))continue;
+      seen.add(k);q.push([...path,next]);
+    }
+  }
+  return null;
+}
+function flowDraw(){
+  const board=$("flowBoard"),size=FLOW.size;
+  board.style.gridTemplateColumns=`repeat(${size},1fr)`;board.innerHTML="";
+  const pathCells=new Map();
+  FLOW.pairs.forEach(p=>{(FLOW.paths[p.id]||[]).forEach(c=>pathCells.set(c.x+","+c.y,p.id));});
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const cell=document.createElement("button"),key=x+","+y;
+    const pair=FLOW.pairs.find(p=>(p.a.x===x&&p.a.y===y)||(p.b.x===x&&p.b.y===y));
+    cell.className="flow-cell";cell.dataset.x=x;cell.dataset.y=y;
+    if(pair){const icon=ICONS[(pair.id*3+2)%ICONS.length];cell.innerHTML=`<span class="flow-endpoint"><img src="${iconUrl(icon)}" alt=""></span>`;cell.style.borderColor=FLOW_COLORS[pair.id%FLOW_COLORS.length];}
+    if(pathCells.has(key)){const pid=pathCells.get(key);cell.classList.add("path");cell.style.background=FLOW_COLORS[pid%FLOW_COLORS.length];}
+    board.appendChild(cell);
+  }
+  flowUpdateWin();
+}
+function flowPointerCell(event){
+  const board=$("flowBoard"),rect=board.getBoundingClientRect(),size=FLOW.size,cellSize=rect.width/size;
+  const x=Math.floor((event.clientX-rect.left)/cellSize),y=Math.floor((event.clientY-rect.top)/cellSize);
+  if(x<0||y<0||x>=size||y>=size)return null;return{x,y};
+}
+function flowBegin(cell){
+  const pair=FLOW.pairs.find(p=>(p.a.x===cell.x&&p.a.y===cell.y)||(p.b.x===cell.x&&p.b.y===cell.y));
+  if(!pair)return;FLOW.active=pair.id;FLOW.paths[pair.id]=[cell];flowDraw();
+}
+function flowExtend(cell){
+  if(FLOW.active===null)return;
+  const pair=FLOW.pairs.find(p=>p.id===FLOW.active),path=FLOW.paths[FLOW.active];
+  if(!pair||!path)return;
+  const last=path[path.length-1];
+  if(Math.abs(last.x-cell.x)+Math.abs(last.y-cell.y)!==1)return;
+  const key=cell.x+","+cell.y;
+  const isEndpoint=(cell.x===pair.a.x&&cell.y===pair.a.y)||(cell.x===pair.b.x&&cell.y===pair.b.y);
+  const usedByOther=FLOW.pairs.some(o=>o.id!==pair.id&&(FLOW.paths[o.id]||[]).some(c=>c.x+","+c.y===key));
+  const otherEndpoint=FLOW.pairs.some(o=>o.id!==pair.id&&((o.a.x===cell.x&&o.a.y===cell.y)||(o.b.x===cell.x&&o.b.y===cell.y)));
+  if(usedByOther||otherEndpoint)return;
+  const existing=path.findIndex(c=>c.x===cell.x&&c.y===cell.y);
+  if(existing>=0){FLOW.paths[pair.id]=path.slice(0,existing+1);flowDraw();return;}
+  if(!isEndpoint&&path.length>=FLOW.size*FLOW.size-1)return;
+  FLOW.paths[pair.id].push(cell);flowDraw();
+}
+function flowUpdateWin(){
+  const done=FLOW.pairs.length&&FLOW.pairs.every(p=>{const path=FLOW.paths[p.id]||[];return path.some(c=>c.x===p.a.x&&c.y===p.a.y)&&path.some(c=>c.x===p.b.x&&c.y===p.b.y);});
+  if(done){$("flowMsg").textContent="🎉 All pairs connected!";FLOW.active=null;}
+}
+const flowBoard=$("flowBoard");
+flowBoard.addEventListener("pointerdown",e=>{if(FLOW.busy)return;const c=flowPointerCell(e);if(c)flowBegin(c);});
+flowBoard.addEventListener("pointermove",e=>{if(FLOW.active===null)return;const c=flowPointerCell(e);if(c)flowExtend(c);});
+["pointerup","pointercancel","pointerleave"].forEach(t=>flowBoard.addEventListener(t,()=>FLOW.active=null));
+$("flowNew").onclick=flowStart;
+$("flowReset").onclick=()=>{FLOW.paths={};FLOW.active=null;flowDraw();};
+
+const SOKO_LEVELS=[
+["#####","#@$.#","#####"],
+["######","#    #","# $. #","# @  #","#    #","######"],
+["######","#    #","# $. #","#  @ #","#    #","######"],
+["#######","#     #","#  $. #","#  $. #","#  @  #","#######"],
+["######","#@  .#","# $  #","#  . #","######"],
+["#######","#     #","#  $. #","#   $ #","#  @  #","#######"]];
+const SOKO={level:0,grid:[],player:{x:0,y:0},moves:0,won:false};
+function sokoStart(){SOKO.level=0;sokoLoad();}
+function sokoLoad(){
+  const rows=SOKO_LEVELS[SOKO.level];SOKO.grid=[];SOKO.moves=0;SOKO.won=false;
+  rows.forEach((row,y)=>{SOKO.grid[y]=[];
+    for(let x=0;x<row.length;x++){
+      const ch=row[x];
+      const cell={wall:ch==="#",goal:ch==="."||ch==="*"||ch==="+",box:ch==="$"||ch==="*",player:ch==="@"||ch==="+",icon:null};
+      if(cell.box)cell.icon=ICONS[(SOKO.level*2+x+y)%ICONS.length];
+      if(cell.player){SOKO.player={x,y};cell.icon=ICONS[(SOKO.level+1)%ICONS.length];}
+      SOKO.grid[y][x]=cell;
+    }});
+  $("sokoNext").hidden=true;$("sokoMsg").textContent="";sokoDraw();
+}
+function sokoDraw(){
+  const board=$("sokoBoard"),cols=Math.max(...SOKO.grid.map(r=>r.length));
+  board.style.gridTemplateColumns=`repeat(${cols},1fr)`;board.innerHTML="";
+  SOKO.grid.forEach(row=>row.forEach(cell=>{
+    const tile=document.createElement("div");tile.className="soko-cell";
+    if(cell.wall)tile.classList.add("wall");
+    if(cell.goal)tile.classList.add("goal");
+    if(cell.player){tile.classList.add("player");tile.innerHTML=`<img src="${iconUrl(cell.icon)}" alt="">`;}
+    else if(cell.box)tile.innerHTML=`<img src="${iconUrl(cell.icon)}" alt="">`;
+    board.appendChild(tile);
+  }));
+  const boxes=SOKO.grid.flat().filter(c=>c.box).length;
+  const placed=SOKO.grid.flat().filter(c=>c.box&&c.goal).length;
+  $("sokoInfo").textContent=`Level ${SOKO.level+1} · Moves ${SOKO.moves} · Items placed ${placed}/${boxes}`;
+  if(SOKO.won){$("sokoMsg").textContent="🎉 Wardrobe organized!";$("sokoNext").hidden=false;}
+}
+function sokoMove(dx,dy){
+  if(SOKO.won)return;
+  const p=SOKO.player,nx=p.x+dx,ny=p.y+dy,target=SOKO.grid[ny]?.[nx];
+  if(!target||target.wall)return;
+  if(target.box){
+    const bx=nx+dx,by=ny+dy,beyond=SOKO.grid[by]?.[bx];
+    if(!beyond||beyond.wall||beyond.box)return;
+    beyond.box=true;beyond.icon=target.icon;target.box=false;target.icon=null;
+  }
+  target.player=true;target.icon=SOKO.grid[p.y][p.x].icon;
+  SOKO.grid[p.y][p.x].player=false;SOKO.grid[p.y][p.x].icon=null;
+  SOKO.player={x:nx,y:ny};SOKO.moves++;
+  SOKO.won=SOKO.grid.flat().every(c=>!c.box||c.goal);
+  sokoDraw();
+}
+let sokoTouch=null;const sokoBoard=$("sokoBoard");
+sokoBoard.addEventListener("pointerdown",e=>{sokoTouch={x:e.clientX,y:e.clientY};try{sokoBoard.setPointerCapture(e.pointerId);}catch(err){}});
+sokoBoard.addEventListener("pointerup",e=>{
+  if(!sokoTouch)return;const dx=e.clientX-sokoTouch.x,dy=e.clientY-sokoTouch.y;sokoTouch=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;
+  if(Math.abs(dx)>Math.abs(dy))sokoMove(Math.sign(dx),0);else sokoMove(0,Math.sign(dy));
+});
+$("sokoUp").onclick=()=>sokoMove(0,-1);$("sokoDown").onclick=()=>sokoMove(0,1);
+$("sokoLeft").onclick=()=>sokoMove(-1,0);$("sokoRight").onclick=()=>sokoMove(1,0);
+$("sokoRestart").onclick=sokoLoad;
+$("sokoNext").onclick=()=>{SOKO.level=(SOKO.level+1)%SOKO_LEVELS.length;sokoLoad();};
+document.addEventListener("keydown",e=>{
+  if(!$("g-sokoban").classList.contains("on"))return;
+  const moves={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+  if(moves[e.key]){e.preventDefault();sokoMove(...moves[e.key]);}
+});
+
+const DIFF={round:0,score:0,base:[],changed:[],changeIndex:0,lock:false};
+async function diffStart(){DIFF.round=0;DIFF.score=0;diffNext();}
+async function diffNext(){
+  if(DIFF.round>=5){
+    $("diffA").innerHTML="";$("diffB").innerHTML="";$("diffInfo").textContent="Round complete";
+    $("diffMsg").innerHTML=`You found <b>${DIFF.score}/5</b> differences. <button class="btn primary" id="diffAgain">Play again</button>`;
+    $("diffAgain").onclick=diffStart;return;
+  }
+  const icons=await pickIcons(17);
+  if(icons.length<17){$("diffInfo").textContent="Could not load enough icons.";return;}
+  const base=icons.slice(0,16),changed=base.slice(),changeIndex=Math.random()*16|0;
+  let replacement;do{replacement=icons[16];}while(base.includes(replacement));
+  changed[changeIndex]=replacement;
+  DIFF.base=base;DIFF.changed=changed;DIFF.changeIndex=changeIndex;DIFF.lock=false;
+  $("diffInfo").textContent=``;$("diffMsg").textContent="Find the changed item.";
+  const makeGrid=(icons,target)=>{const grid=$(target);grid.innerHTML="";icons.forEach((icon,index)=>{const cell=document.createElement("button");cell.className="diff-cell";cell.dataset.index=index;cell.innerHTML=`<img src="${iconUrl(icon)}" alt="">`;cell.onclick=()=>diffPick(index,cell);grid.appendChild(cell);});};
+  makeGrid(DIFF.base,"diffA");makeGrid(DIFF.changed,"diffB");
+}
+function diffPick(index,cell){
+  if(DIFF.lock)return;DIFF.lock=true;
+  const ok=index===DIFF.changeIndex;
+  if(ok){DIFF.score++;cell.classList.add("good");$("diffMsg").textContent="✓ Found it!";}
+  else{cell.classList.add("bad");$("diffMsg").textContent="✗ Not this one.";}
+  DIFF.round++;setTimeout(diffNext,1000);
+}
+$("diffNew").onclick=diffStart;
+
+const GAMES = [["nikkidle", "Nikkidle", () => ndStart(true)], ["match", "Flip & Match", null], ["match3", "Currency Crush", () => m3Level(M3.lvl)], ["mahjong", "Mahjong", mjStart], ["sort", "Wardrobe Sort", wsStart, 1], ["missing", "Missing Piece", mpStart, 1], ["suitsort", "Suit Item Sort", ssStart, 1], ["words", "Word Wheel", wdStart, 1], ["shadow", "Which Suit?", shStart, 1], ["duel", "Suit Duel", duStart], ["slide", "Slide Puzzle", () => slStart()], ["gridlock", "Wardrobe Gridlock", glStart, 1], ["sudoku", "Attribute Sudoku", sudStart, 1], ["hang", "Guess the Item", hgStart, 1], ["catch", "Type Catcher", () => { $("ctMsg").textContent = "Drag or move the mouse to steer. Press Start!"; ctHud(); }, 1], ["memory", "Suit Memory Grid", () => memStart()], ["category", "Category Guess", catStart, 1], ["conn", "Suit Connections", cnStart], ["heart", "Heart 2048", hvStart, 1], ["venn", "Venn Wardrobe", vnStart, 1], ["ladder", "Rarity Ladder", ladStart], ["bingo", "Suit Bingo", bgStart], ["puzzle", "Puzzle Piece", () => pzStart()], ["odd", "Odd Item Out", () => { $("odMsg").textContent = "Press Start when you are ready."; odInfo(); }, 1],
+["solitaire", "Wardrobe Deduction", dedStart, 1], ["tower", "Tower of Miraland", twStart, 1]]; //5 games hidden and not on this list cuz I'm fixing the code
 const started = {};
 function openGame(id) {
   document.querySelectorAll(".game").forEach(g => g.classList.toggle("on", g.id === "g-" + id));
+  $("hub").hidden = true; $("gameBar").hidden = false; $("gameName").textContent = (GAMES.find(x => x[0] === id) || [])[1] || "";
+  { const r = lsList("hubRecent").filter(x => x !== id); r.unshift(id); try { localStorage.setItem("hubRecent", JSON.stringify(r.slice(0, 6))); } catch (e) {} }
+  window.scrollTo(0, 0);
   document.querySelectorAll("#tabs .btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === id));
   const g = GAMES.find(x => x[0] === id);
   const st = $("status");
@@ -1361,17 +2156,17 @@ $("tabs").querySelectorAll(".btn").forEach(b => b.onclick = () => openGame(b.dat
     ORDER.forEach(k => info[k].rows.forEach(r => {
       const id = fld(r, "id"), nm = fld(r, "enname", "name", "itemname"), ic = legacyIcon(id);
       if (!id || have.has(id) || info[k].hidden.has(id) || !nm || !ic) return;
-      have.add(id); const it = { id, name: nm, icon: ic, type: typeOf(id), attrs: Object.fromEntries(ATTRIBUTES.map(a => [a.key, Number(fld(r, a.key)) || 0])) }; ITEMS.push(it); IMAP.set(id, it);
+      have.add(id); const it = { id, name: nm, icon: ic, type: typeOf(id), attrs: Object.fromEntries(ATTRIBUTES.map(a => [a.key, Number(fld(r, a.key)) || 0])) }; it.rar = rarOf(fld(r, "rarity", "star", "stars", "raritystars")); it.tags = [fld(r, "tag1name", "tag1"), fld(r, "tag2name", "tag2")].filter(Boolean); it.cat = fld(r, "category", "categorynation", "nation"); ITEMS.push(it); IMAP.set(id, it);
     }));
     const set = new Set(ITEMS.map(i => i.icon));
     if (!set.size) SUITS.forEach(x => x.items.forEach(id => { const k = legacyIcon(id); if (k) set.add(k); }));
     ICONS = [...set];
     $("status").hidden = true;
     const hash = location.hash.slice(1);
-    openGame(GAMES.some(g => g[0] === hash) ? hash : "nikkidle");
+    if (GAMES.some(g => g[0] === hash)) openGame(hash); else showHub();
   } catch (e) {
     console.error(e);
-    $("status").textContent = "Couldn't load suit data: " + e.message + ". Make sure games.html sits next to the data/ folder.";
+    $("status").textContent = "Couldn't load suit data" + e.message + "";
   }
 })();
 </script>
