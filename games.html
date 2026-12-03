@@ -1930,10 +1930,10 @@ function eqNext(){
  const n=EQ.round<3?2:3,minus=EQ.round>=6,pool=ITEMS.filter(i=>i.icon&&i.attrs&&Object.values(i.attrs).some(v=>v>0));
  for(let t=0;t<300;t++){
   EQ.attrs=shuffle(ATTRIBUTES).slice(0,n);EQ.ops=EQ.attrs.map((_,i)=>i===n-1&&minus?-1:1);
-  const good=pool.filter(x=>EQ.attrs.every(a=>(x.attrs?.[a.key]||0)>0));   // no zero terms anywhere: a 0 made answers easy to spot or rule out
+  const good=pool.filter(x=>EQ.attrs.every(a=>(x.attrs?.[a.key]||0)>0));  
   if(good.length<30)continue;
   const ans=good[Math.random()*good.length|0],v=eqVal(ans);if(v<=0)continue;
-  const near=shuffle(good).filter(x=>x!==ans&&eqVal(x)!==v).sort((a,b)=>Math.abs(eqVal(a)-v)-Math.abs(eqVal(b)-v)).slice(0,12);   // near-miss totals, never equal to the answer
+  const near=shuffle(good).filter(x=>x!==ans&&eqVal(x)!==v).sort((a,b)=>Math.abs(eqVal(a)-v)-Math.abs(eqVal(b)-v)).slice(0,12); 
   const dec=shuffle(near).slice(0,5);
   if(dec.length<5)continue;
   Object.assign(EQ,{answer:ans,value:v,options:shuffle([ans,...dec]),lock:false});break;
@@ -1961,11 +1961,10 @@ const flowCfg=l=>({size:Math.min(7,5+Math.floor((l-1)/3)),pairs:Math.min(7,3+Mat
 async function flowStart(){
   const {size,pairs}=flowCfg(FLOW.level);Object.assign(FLOW,{size,busy:true,won:false,active:null,paths:{}});
   $("flowNew").textContent="New puzzle";$("flowMsg").textContent="Creating puzzle…";
-  const icons=await pickIcons(pairs);   // fresh icons every puzzle
+  const icons=await pickIcons(pairs);  
   if(icons.length<pairs){$("flowMsg").textContent="Could not load enough icons.";return;}
   FLOW.icons=icons;flowGenerate(pairs);
 }
-// A random Hamiltonian path (visits every cell once): start from a snake, then shuffle it with "backbite" moves.
 function flowHam(size){
   let path=[];for(let y=0;y<size;y++)for(let x=0;x<size;x++)path.push({x:y%2?size-1-x:x,y});
   for(let it=0;it<size*size*30;it++){
@@ -1978,7 +1977,6 @@ function flowHam(size){
   return path;
 }
 function flowGenerate(pc){
-  // Cut that path into pc pieces: every cell belongs to exactly one piece, so "connect all pairs AND fill the board" is always solvable.
   const size=FLOW.size,N=size*size;
   for(let attempt=0;attempt<200;attempt++){
     const path=flowHam(size);let cut=null;
@@ -1988,7 +1986,7 @@ function flowGenerate(pc){
     }
     if(!cut)continue;
     const pairs=[];
-    for(let i=0;i<pc;i++){const seg=path.slice(cut[i],cut[i+1]),A=seg[0],B=seg[seg.length-1];if(Math.abs(A.x-B.x)+Math.abs(A.y-B.y)<2){pairs.length=0;break;}pairs.push({id:i,a:A,b:B});}   // no neighbouring twins
+    for(let i=0;i<pc;i++){const seg=path.slice(cut[i],cut[i+1]),A=seg[0],B=seg[seg.length-1];if(Math.abs(A.x-B.x)+Math.abs(A.y-B.y)<2){pairs.length=0;break;}pairs.push({id:i,a:A,b:B});
     if(pairs.length===pc){FLOW.pairs=pairs;FLOW.paths={};FLOW.active=null;FLOW.busy=false;$("flowMsg").textContent="";flowDraw();return;}
   }
   FLOW.pairs=[];FLOW.busy=false;$("flowInfo").textContent="Could not create a puzzle. Press New puzzle.";flowDraw();
@@ -2015,21 +2013,21 @@ function flowExtend(cell){
   const pair=FLOW.pairs.find(p=>p.id===FLOW.active),path=FLOW.paths[FLOW.active];if(!pair||!path)return;
   const last=path[path.length-1];if(Math.abs(last.x-cell.x)+Math.abs(last.y-cell.y)!==1)return;
   const key=cell.x+","+cell.y;
-  if(FLOW.pairs.some(o=>o.id!==pair.id&&flowEnd(o,cell)))return;   // never sit on another pair's icon
-  FLOW.pairs.forEach(o=>{if(o.id===pair.id)return;const op=FLOW.paths[o.id]||[],k=op.findIndex(c=>c.x===cell.x&&c.y===cell.y);if(k>=0)FLOW.paths[o.id]=op.slice(0,k);});   // crossing cuts the other path
+  if(FLOW.pairs.some(o=>o.id!==pair.id&&flowEnd(o,cell)))return;   
+  FLOW.pairs.forEach(o=>{if(o.id===pair.id)return;const op=FLOW.paths[o.id]||[],k=op.findIndex(c=>c.x===cell.x&&c.y===cell.y);if(k>=0)FLOW.paths[o.id]=op.slice(0,k);}); 
   const at=path.findIndex(c=>c.x===cell.x&&c.y===cell.y);
-  if(at>=0){FLOW.paths[pair.id]=path.slice(0,at+1);flowDraw();return;}   // dragging back undoes the path
+  if(at>=0){FLOW.paths[pair.id]=path.slice(0,at+1);flowDraw();return;}  
   path.push(cell);
-  if(flowEnd(pair,cell))FLOW.active=null;   // reached the twin: stop here
+  if(flowEnd(pair,cell))FLOW.active=null;  
   flowDraw();
 }
 function flowUpdateWin(){
   if(FLOW.won||!FLOW.pairs.length)return;
-  const done=FLOW.pairs.every(p=>{const path=FLOW.paths[p.id]||[],f=path[0],l=path[path.length-1];return path.length>1&&flowEnd(p,f)&&flowEnd(p,l)&&!(f.x===l.x&&f.y===l.y);})&&flowFilled()===FLOW.size*FLOW.size;   // every box must be covered too
+  const done=FLOW.pairs.every(p=>{const path=FLOW.paths[p.id]||[],f=path[0],l=path[path.length-1];return path.length>1&&flowEnd(p,f)&&flowEnd(p,l)&&!(f.x===l.x&&f.y===l.y);})&&flowFilled()===FLOW.size*FLOW.size; 
   if(done){FLOW.won=true;FLOW.active=null;FLOW.level++;try{localStorage.setItem("flowLevel",FLOW.level)}catch(e){}$("flowMsg").textContent="Every pair connected and every box filled!";$("flowNew").textContent="Next level →";}
 }
 const flowBoard=$("flowBoard");
-flowBoard.addEventListener("pointerdown",e=>{if(FLOW.busy||FLOW.won)return;const c=flowPointerCell(e);if(!c)return;try{flowBoard.setPointerCapture(e.pointerId);}catch(err){}flowBegin(c);});   // capture keeps touch drags alive while cells redraw
+flowBoard.addEventListener("pointerdown",e=>{if(FLOW.busy||FLOW.won)return;const c=flowPointerCell(e);if(!c)return;try{flowBoard.setPointerCapture(e.pointerId);}catch(err){}flowBegin(c);}); 
 flowBoard.addEventListener("pointermove",e=>{if(FLOW.active===null)return;const c=flowPointerCell(e);if(c)flowExtend(c);});
 ["pointerup","pointercancel"].forEach(t=>flowBoard.addEventListener(t,()=>{FLOW.active=null;}));
 $("flowNew").onclick=flowStart;
@@ -2037,7 +2035,6 @@ $("flowReset").onclick=()=>{if(FLOW.won)return;FLOW.paths={};FLOW.active=null;fl
 
 const SOKO_TUTORIAL=["#####","#@$.#","#####"];
 const SOKO={level:+localStorage.getItem("sokoLevel")||1,grid:[],player:{x:0,y:0},moves:0,won:false,hist:[]};
-// Levels are generated by playing a solved board BACKWARDS (pulling boxes), so every level is solvable.
 function sokoGen(level){
   const w=Math.min(9,6+Math.floor(level/3)),h=Math.min(8,5+Math.floor(level/4)),boxes=Math.min(5,1+Math.floor(level/3)),key=(x,y)=>x+","+y;
   for(let attempt=0;attempt<80;attempt++){
@@ -2046,13 +2043,13 @@ function sokoGen(level){
     const free=[];for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++)if(!wall[y][x])free.push([x,y]);
     if(free.length<boxes*3+2)continue;
     const f=shuffle(free),goals=f.slice(0,boxes),box=new Set(goals.map(g=>key(...g)));let p=f[boxes];
-    let pulls=0;const want=Math.min(45,4+level*3);   // more pulls = longer solution = harder level
+    let pulls=0;const want=Math.min(45,4+level*3); 
     for(let st=0;st<2500&&pulls<want;st++){
       const dirs=[[1,0],[-1,0],[0,1],[0,-1]],pullable=dirs.filter(([dx,dy])=>box.has(key(p[0]-dx,p[1]-dy))&&!wall[p[1]+dy][p[0]+dx]&&!box.has(key(p[0]+dx,p[1]+dy)));
       const [dx,dy]=pullable.length&&Math.random()<.6?pullable[Math.random()*pullable.length|0]:dirs[Math.random()*4|0],nx=p[0]+dx,ny=p[1]+dy;
       if(wall[ny][nx]||box.has(key(nx,ny)))continue;
       const bk=key(p[0]-dx,p[1]-dy);
-      if(box.has(bk)){box.delete(bk);box.add(key(p[0],p[1]));pulls++;}   // pull the box into the cell we just left
+      if(box.has(bk)){box.delete(bk);box.add(key(p[0],p[1]));pulls++;}  
       p=[nx,ny];
     }
     const gk=new Set(goals.map(g=>key(...g)));
@@ -2109,7 +2106,7 @@ document.addEventListener("keydown",e=>{
 });
 
 const DIFF={round:0,score:0,total:0,base:[],changed:[],diffs:new Set(),found:new Set(),miss:0,lock:true,cols:4};
-const DIFF_RULES=[[4,1],[4,2],[5,2],[5,3],[6,4]];   // [grid size, number of differences] for each of the 5 rounds
+const DIFF_RULES=[[4,1],[4,2],[5,2],[5,3],[6,4]]; 
 function diffStart(){DIFF.round=0;DIFF.score=0;DIFF.total=0;diffNext();}
 function diffNext(){
   if(DIFF.round>=5){
@@ -2118,7 +2115,7 @@ function diffNext(){
   }
   const [n,d]=DIFF_RULES[DIFF.round],count=n*n,pool=ITEMS.filter(i=>i.icon),base=shuffle(pool).slice(0,count),changed=base.slice();
   const idx=shuffle([...Array(count).keys()]).slice(0,d);
-  idx.forEach(i=>{   // swap in a look-alike (same item type) so it is not obvious
+  idx.forEach(i=>{
     const same=shuffle(pool.filter(x=>x.type===base[i].type&&!base.includes(x)&&!changed.includes(x)));
     changed[i]=same[0]||shuffle(pool.filter(x=>!base.includes(x)&&!changed.includes(x)))[0];
   });
@@ -2147,7 +2144,7 @@ function diffPick(i){
 $("diffNew").onclick=diffStart;
 
 const GAMES = [["nikkidle", "Nikkidle", () => ndStart(true)], ["match", "Flip & Match", null], ["match3", "Currency Crush", () => m3Level(M3.lvl)], ["mahjong", "Mahjong", mjStart], ["sort", "Wardrobe Sort", wsStart, 1], ["missing", "Missing Piece", mpStart, 1], ["suitsort", "Suit Item Sort", ssStart, 1], ["words", "Word Wheel", wdStart, 1], ["shadow", "Which Suit?", shStart, 1], ["duel", "Suit Duel", duStart], ["slide", "Slide Puzzle", () => slStart()], ["gridlock", "Wardrobe Gridlock", glStart, 1], ["sudoku", "Attribute Sudoku", sudStart, 1], ["hang", "Guess the Item", hgStart, 1], ["catch", "Type Catcher", () => { $("ctMsg").textContent = "Drag or move the mouse to steer. Press Start!"; ctHud(); }, 1], ["memory", "Suit Memory Grid", () => memStart()], ["category", "Category Guess", catStart, 1], ["conn", "Suit Connections", cnStart], ["heart", "Heart 2048", hvStart, 1], ["venn", "Venn Wardrobe", vnStart, 1], ["ladder", "Rarity Ladder", ladStart], ["bingo", "Suit Bingo", bgStart], ["puzzle", "Puzzle Piece", () => pzStart()], ["odd", "Odd Item Out", () => { $("odMsg").textContent = "Press Start when you are ready."; odInfo(); }, 1],
-["solitaire", "Wardrobe Deduction", dedStart, 1], ["tower", "Tower of Miraland", twStart, 1], ["flow", "Icon Flow", flowStart, 1], ["sokoban", "Wardrobe Sokoban", sokoStart, 1], ["difference", "Spot the Difference", diffStart, 1], ["uno", "Attribute Equation", eqStart, 1]]; //5 games hidden and not on this list cuz I'm fixing the code
+["solitaire", "Wardrobe Deduction", dedStart, 1], ["tower", "Tower of Miraland", twStart, 1], ["flow", "Icon Flow", flowStart, 1], ["sokoban", "Wardrobe Sokoban", sokoStart, 1], ["difference", "Spot the Difference", diffStart, 1], ["uno", "Attribute Equation", eqStart, 1]];
 const started = {};
 function openGame(id) {
   document.querySelectorAll(".game").forEach(g => g.classList.toggle("on", g.id === "g-" + id));
