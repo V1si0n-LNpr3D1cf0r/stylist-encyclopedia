@@ -1685,7 +1685,7 @@ $("g-venn").addEventListener("click", e => {
 $("vnCheck").onclick = () => {
   if (VN.checked) return; if (VN.items.some(o => !o.zone)) { $("vnMsg").textContent = "Place every item first."; return; }
   VN.checked = true; const n = VN.items.filter(o => o.zone === o.truth).length;
-  $("vnMsg").textContent = n === VN.items.length ? "🎉 Perfect!" : `${n}/${VN.items.length} correct. Green = right, red = wrong.`; vnDraw();
+  $("vnMsg").textContent = n === VN.items.length ? "Perfect!" : `${n}/${VN.items.length} correct. Green = right, red = wrong.`; vnDraw();
 };
 $("vnNew").onclick = vnStart;
 
