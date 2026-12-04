@@ -330,7 +330,7 @@ body.dark .tile.blocked{filter:brightness(.55)}
     <div id="cnSolved"></div><div id="cnGrid"></div><div id="cnMsg" style="font-weight:700;min-height:1.4em"></div>
     <div class="row"><button class="btn primary" id="cnGo">Submit</button><button class="btn" id="cnClear">Deselect</button><button class="btn" id="cnShuf">Shuffle</button><button class="btn" id="cnNew">New puzzle</button></div></div></section>
 
-  <section class="game" id="g-heart"><div class="panel center"><h2>Rarity 2048</h2><p class="muted">Swipe (or use arrow keys / WASD). Two matching items merge into the next rarity. Reach the top rarity!</p>
+  <section class="game" id="g-heart"><div class="panel center"><h2>Heart 2048</h2><p class="muted">Swipe (or use arrow keys / WASD). Two matching items merge into the next rarity. Reach the top rarity!</p>
     <div id="hvInfo" style="font-weight:800"></div><div id="hvBoard"></div><div id="hvMsg" style="font-weight:700;min-height:1.4em"></div><button class="btn primary" id="hvNew">New game</button></div></section>
 
   <section class="game" id="g-venn"><div class="panel center"><h2>Venn Wardrobe</h2><p class="muted">Drag each item (or tap it, then tap a zone) into Left only, Both, or Right only.</p>
@@ -870,7 +870,8 @@ function m3Level(n) {
   Object.assign(M3, { lvl: n, kinds, moves: Math.max(15, 28 - Math.floor(n / 3)), score: 0, got: 0, sel: null, busy: false, done: false, pop: null,
     goal: { target: Math.min(6000, 500 + n * 180), collect: n % 3 === 0 ? { t: Math.random() * kinds | 0, n: Math.min(40, 10 + n * 2) } : null } });
   try { localStorage.setItem("m3Level", n); } catch (e) {}
-  m3Fill(); $("m3Over").hidden = true; $("m3Note").textContent = ""; m3Draw();
+  m3Fill(); M3.init = JSON.stringify({ g: M3.g, p: M3.p, goal: M3.goal, moves: M3.moves, kinds: M3.kinds });   // snapshot of the fresh level
+  $("m3Over").hidden = true; $("m3Note").textContent = ""; m3Draw();
 }
 function m3Fill() {
   do {
@@ -972,8 +973,14 @@ document.addEventListener("pointerup", e => {
   else { M3.sel = [r, c]; m3Draw(); }
 });
 function m3End(msg, win) { $("m3Msg").textContent = msg; $("m3Next").hidden = !win; $("m3Again").hidden = win; $("m3Over").hidden = false; $("m3Grid").scrollIntoView({ block: "nearest", behavior: "smooth" }); }
-$("m3Again").onclick = () => m3Level(M3.lvl);
-$("m3Retry").onclick = () => m3Level(M3.lvl);
+function m3Restart() {
+  if (M3.busy) return;   // let a running cascade finish first
+  if (!M3.init) return m3Level(M3.lvl);
+  const o = JSON.parse(M3.init); Object.assign(M3, { g: o.g, p: o.p, goal: o.goal, moves: o.moves, kinds: o.kinds, score: 0, got: 0, sel: null, busy: false, done: false, pop: null });
+  $("m3Over").hidden = true; $("m3Note").textContent = ""; m3Draw();
+}
+$("m3Again").onclick = m3Restart;
+$("m3Retry").onclick = m3Restart;
 $("m3Next").onclick = () => m3Level(M3.lvl + 1);
 
 const WSG = { n: 0, score: 0, cur: null, lock: false };
@@ -1228,7 +1235,12 @@ function glStart() {
   const pool = shuffle(ITEMS.length ? ITEMS : ICONS.map((icon, i) => ({ id: String(i), icon, name: icon })));
   const g = glGen(GL.level); GL.par = g.d;
   GL.pieces = g.pcs.map((p, i) => ({ ...p, id: i ? "b" + i : "target", icon: pool[i % pool.length].icon, name: pool[i % pool.length].name }));
+  GL.init = JSON.stringify(GL.pieces);   // remember the starting layout so Restart puts the SAME puzzle back
   glDraw();
+}
+function glRestart() {
+  if (!GL.init) return glStart();
+  GL.pieces = JSON.parse(GL.init); GL.moves = 0; GL.won = false; GL.selected = "target"; glDraw();
 }
 function glCells(piece) {
   const cells = [];
@@ -1278,7 +1290,7 @@ function glMove(dir) {
   glDraw();
 }
 ["Up", "Down", "Left", "Right"].forEach(d => $("gl" + d).onclick = () => glMove(d.toLowerCase()));
-$("glNew").onclick = glStart; $("glNext").onclick = glStart;
+$("glNew").onclick = glRestart; $("glNext").onclick = glStart;
 let glDrag = null;
 $("glBoard").addEventListener("pointerdown", e => {
   if (GL.won) return;
@@ -1685,7 +1697,7 @@ $("g-venn").addEventListener("click", e => {
 $("vnCheck").onclick = () => {
   if (VN.checked) return; if (VN.items.some(o => !o.zone)) { $("vnMsg").textContent = "Place every item first."; return; }
   VN.checked = true; const n = VN.items.filter(o => o.zone === o.truth).length;
-  $("vnMsg").textContent = n === VN.items.length ? "Perfect!" : `${n}/${VN.items.length} correct. Green = right, red = wrong.`; vnDraw();
+  $("vnMsg").textContent = n === VN.items.length ? "🎉 Perfect!" : `${n}/${VN.items.length} correct. Green = right, red = wrong.`; vnDraw();
 };
 $("vnNew").onclick = vnStart;
 
@@ -1930,10 +1942,10 @@ function eqNext(){
  const n=EQ.round<3?2:3,minus=EQ.round>=6,pool=ITEMS.filter(i=>i.icon&&i.attrs&&Object.values(i.attrs).some(v=>v>0));
  for(let t=0;t<300;t++){
   EQ.attrs=shuffle(ATTRIBUTES).slice(0,n);EQ.ops=EQ.attrs.map((_,i)=>i===n-1&&minus?-1:1);
-  const good=pool.filter(x=>EQ.attrs.every(a=>(x.attrs?.[a.key]||0)>0));  
+  const good=pool.filter(x=>EQ.attrs.every(a=>(x.attrs?.[a.key]||0)>0));   // no zero terms anywhere: a 0 made answers easy to spot or rule out
   if(good.length<30)continue;
   const ans=good[Math.random()*good.length|0],v=eqVal(ans);if(v<=0)continue;
-  const near=shuffle(good).filter(x=>x!==ans&&eqVal(x)!==v).sort((a,b)=>Math.abs(eqVal(a)-v)-Math.abs(eqVal(b)-v)).slice(0,12); 
+  const near=shuffle(good).filter(x=>x!==ans&&eqVal(x)!==v).sort((a,b)=>Math.abs(eqVal(a)-v)-Math.abs(eqVal(b)-v)).slice(0,12);   // near-miss totals, never equal to the answer
   const dec=shuffle(near).slice(0,5);
   if(dec.length<5)continue;
   Object.assign(EQ,{answer:ans,value:v,options:shuffle([ans,...dec]),lock:false});break;
@@ -1961,10 +1973,11 @@ const flowCfg=l=>({size:Math.min(7,5+Math.floor((l-1)/3)),pairs:Math.min(7,3+Mat
 async function flowStart(){
   const {size,pairs}=flowCfg(FLOW.level);Object.assign(FLOW,{size,busy:true,won:false,active:null,paths:{}});
   $("flowNew").textContent="New puzzle";$("flowMsg").textContent="Creating puzzle…";
-  const icons=await pickIcons(pairs);  
+  const icons=await pickIcons(pairs);   // fresh icons every puzzle
   if(icons.length<pairs){$("flowMsg").textContent="Could not load enough icons.";return;}
   FLOW.icons=icons;flowGenerate(pairs);
 }
+// A random Hamiltonian path (visits every cell once): start from a snake, then shuffle it with "backbite" moves.
 function flowHam(size){
   let path=[];for(let y=0;y<size;y++)for(let x=0;x<size;x++)path.push({x:y%2?size-1-x:x,y});
   for(let it=0;it<size*size*30;it++){
@@ -1977,6 +1990,7 @@ function flowHam(size){
   return path;
 }
 function flowGenerate(pc){
+  // Cut that path into pc pieces: every cell belongs to exactly one piece, so "connect all pairs AND fill the board" is always solvable.
   const size=FLOW.size,N=size*size;
   for(let attempt=0;attempt<200;attempt++){
     const path=flowHam(size);let cut=null;
@@ -1986,7 +2000,7 @@ function flowGenerate(pc){
     }
     if(!cut)continue;
     const pairs=[];
-    for(let i=0;i<pc;i++){const seg=path.slice(cut[i],cut[i+1]),A=seg[0],B=seg[seg.length-1];if(Math.abs(A.x-B.x)+Math.abs(A.y-B.y)<2){pairs.length=0;break;}pairs.push({id:i,a:A,b:B});}
+    for(let i=0;i<pc;i++){const seg=path.slice(cut[i],cut[i+1]),A=seg[0],B=seg[seg.length-1];if(Math.abs(A.x-B.x)+Math.abs(A.y-B.y)<2){pairs.length=0;break;}pairs.push({id:i,a:A,b:B});}   // no neighbouring twins
     if(pairs.length===pc){FLOW.pairs=pairs;FLOW.paths={};FLOW.active=null;FLOW.busy=false;$("flowMsg").textContent="";flowDraw();return;}
   }
   FLOW.pairs=[];FLOW.busy=false;$("flowInfo").textContent="Could not create a puzzle. Press New puzzle.";flowDraw();
@@ -2013,21 +2027,21 @@ function flowExtend(cell){
   const pair=FLOW.pairs.find(p=>p.id===FLOW.active),path=FLOW.paths[FLOW.active];if(!pair||!path)return;
   const last=path[path.length-1];if(Math.abs(last.x-cell.x)+Math.abs(last.y-cell.y)!==1)return;
   const key=cell.x+","+cell.y;
-  if(FLOW.pairs.some(o=>o.id!==pair.id&&flowEnd(o,cell)))return;   
-  FLOW.pairs.forEach(o=>{if(o.id===pair.id)return;const op=FLOW.paths[o.id]||[],k=op.findIndex(c=>c.x===cell.x&&c.y===cell.y);if(k>=0)FLOW.paths[o.id]=op.slice(0,k);}); 
+  if(FLOW.pairs.some(o=>o.id!==pair.id&&flowEnd(o,cell)))return;   // never sit on another pair's icon
+  FLOW.pairs.forEach(o=>{if(o.id===pair.id)return;const op=FLOW.paths[o.id]||[],k=op.findIndex(c=>c.x===cell.x&&c.y===cell.y);if(k>=0)FLOW.paths[o.id]=op.slice(0,k);});   // crossing cuts the other path
   const at=path.findIndex(c=>c.x===cell.x&&c.y===cell.y);
-  if(at>=0){FLOW.paths[pair.id]=path.slice(0,at+1);flowDraw();return;}  
+  if(at>=0){FLOW.paths[pair.id]=path.slice(0,at+1);flowDraw();return;}   // dragging back undoes the path
   path.push(cell);
-  if(flowEnd(pair,cell))FLOW.active=null;  
+  if(flowEnd(pair,cell))FLOW.active=null;   // reached the twin: stop here
   flowDraw();
 }
 function flowUpdateWin(){
   if(FLOW.won||!FLOW.pairs.length)return;
-  const done=FLOW.pairs.every(p=>{const path=FLOW.paths[p.id]||[],f=path[0],l=path[path.length-1];return path.length>1&&flowEnd(p,f)&&flowEnd(p,l)&&!(f.x===l.x&&f.y===l.y);})&&flowFilled()===FLOW.size*FLOW.size; 
-  if(done){FLOW.won=true;FLOW.active=null;FLOW.level++;try{localStorage.setItem("flowLevel",FLOW.level)}catch(e){}$("flowMsg").textContent="Every pair connected and every box filled!";$("flowNew").textContent="Next level →";}
+  const done=FLOW.pairs.every(p=>{const path=FLOW.paths[p.id]||[],f=path[0],l=path[path.length-1];return path.length>1&&flowEnd(p,f)&&flowEnd(p,l)&&!(f.x===l.x&&f.y===l.y);})&&flowFilled()===FLOW.size*FLOW.size;   // every box must be covered too
+  if(done){FLOW.won=true;FLOW.active=null;FLOW.level++;try{localStorage.setItem("flowLevel",FLOW.level)}catch(e){}$("flowMsg").textContent="🎉 Every pair connected and every box filled!";$("flowNew").textContent="Next level →";}
 }
 const flowBoard=$("flowBoard");
-flowBoard.addEventListener("pointerdown",e=>{if(FLOW.busy||FLOW.won)return;const c=flowPointerCell(e);if(!c)return;try{flowBoard.setPointerCapture(e.pointerId);}catch(err){}flowBegin(c);}); 
+flowBoard.addEventListener("pointerdown",e=>{if(FLOW.busy||FLOW.won)return;const c=flowPointerCell(e);if(!c)return;try{flowBoard.setPointerCapture(e.pointerId);}catch(err){}flowBegin(c);});   // capture keeps touch drags alive while cells redraw
 flowBoard.addEventListener("pointermove",e=>{if(FLOW.active===null)return;const c=flowPointerCell(e);if(c)flowExtend(c);});
 ["pointerup","pointercancel"].forEach(t=>flowBoard.addEventListener(t,()=>{FLOW.active=null;}));
 $("flowNew").onclick=flowStart;
@@ -2035,6 +2049,7 @@ $("flowReset").onclick=()=>{if(FLOW.won)return;FLOW.paths={};FLOW.active=null;fl
 
 const SOKO_TUTORIAL=["#####","#@$.#","#####"];
 const SOKO={level:+localStorage.getItem("sokoLevel")||1,grid:[],player:{x:0,y:0},moves:0,won:false,hist:[]};
+// Levels are generated by playing a solved board BACKWARDS (pulling boxes), so every level is solvable.
 function sokoGen(level){
   const w=Math.min(9,6+Math.floor(level/3)),h=Math.min(8,5+Math.floor(level/4)),boxes=Math.min(5,1+Math.floor(level/3)),key=(x,y)=>x+","+y;
   for(let attempt=0;attempt<80;attempt++){
@@ -2043,13 +2058,13 @@ function sokoGen(level){
     const free=[];for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++)if(!wall[y][x])free.push([x,y]);
     if(free.length<boxes*3+2)continue;
     const f=shuffle(free),goals=f.slice(0,boxes),box=new Set(goals.map(g=>key(...g)));let p=f[boxes];
-    let pulls=0;const want=Math.min(45,4+level*3); 
+    let pulls=0;const want=Math.min(45,4+level*3);   // more pulls = longer solution = harder level
     for(let st=0;st<2500&&pulls<want;st++){
       const dirs=[[1,0],[-1,0],[0,1],[0,-1]],pullable=dirs.filter(([dx,dy])=>box.has(key(p[0]-dx,p[1]-dy))&&!wall[p[1]+dy][p[0]+dx]&&!box.has(key(p[0]+dx,p[1]+dy)));
       const [dx,dy]=pullable.length&&Math.random()<.6?pullable[Math.random()*pullable.length|0]:dirs[Math.random()*4|0],nx=p[0]+dx,ny=p[1]+dy;
       if(wall[ny][nx]||box.has(key(nx,ny)))continue;
       const bk=key(p[0]-dx,p[1]-dy);
-      if(box.has(bk)){box.delete(bk);box.add(key(p[0],p[1]));pulls++;}  
+      if(box.has(bk)){box.delete(bk);box.add(key(p[0],p[1]));pulls++;}   // pull the box into the cell we just left
       p=[nx,ny];
     }
     const gk=new Set(goals.map(g=>key(...g)));
@@ -2065,6 +2080,7 @@ function sokoLoad(){
   L.goals.forEach(([x,y])=>SOKO.grid[y][x].goal=true);
   L.boxes.forEach(([x,y],i)=>{SOKO.grid[y][x].box=true;SOKO.grid[y][x].icon=icons[i%icons.length];});
   Object.assign(SOKO,{player:{x:L.player[0],y:L.player[1]},moves:0,won:false,hist:[]});
+  SOKO.init=JSON.stringify({g:SOKO.grid,p:SOKO.player});   // starting layout, used by Restart
   $("sokoNext").hidden=true;$("sokoMsg").textContent="";sokoDraw();
 }
 function sokoStart(){sokoLoad();}
@@ -2088,6 +2104,10 @@ function sokoMove(dx,dy){
   SOKO.hist.push(snap);if(SOKO.hist.length>300)SOKO.hist.shift();
   SOKO.player={x:nx,y:ny};SOKO.moves++;SOKO.won=SOKO.grid.flat().every(c=>!c.box||c.goal);sokoDraw();
 }
+function sokoRestart(){
+  if(!SOKO.init)return sokoLoad();
+  const o=JSON.parse(SOKO.init);SOKO.grid=o.g;SOKO.player=o.p;SOKO.moves=0;SOKO.won=false;SOKO.hist=[];$("sokoNext").hidden=true;$("sokoMsg").textContent="";sokoDraw();
+}
 function sokoUndo(){const s=SOKO.hist.pop();if(!s)return;const o=JSON.parse(s);SOKO.grid=o.g;SOKO.player=o.p;SOKO.moves=o.m;SOKO.won=false;$("sokoNext").hidden=true;$("sokoMsg").textContent="";sokoDraw();}
 let sokoTouch=null;const sokoBoard=$("sokoBoard");
 sokoBoard.addEventListener("pointerdown",e=>{sokoTouch={x:e.clientX,y:e.clientY};try{sokoBoard.setPointerCapture(e.pointerId);}catch(err){}});
@@ -2097,7 +2117,7 @@ sokoBoard.addEventListener("pointerup",e=>{
   if(Math.abs(dx)>Math.abs(dy))sokoMove(Math.sign(dx),0);else sokoMove(0,Math.sign(dy));
 });
 $("sokoUp").onclick=()=>sokoMove(0,-1);$("sokoDown").onclick=()=>sokoMove(0,1);$("sokoLeft").onclick=()=>sokoMove(-1,0);$("sokoRight").onclick=()=>sokoMove(1,0);
-$("sokoUndo").onclick=sokoUndo;$("sokoRestart").onclick=sokoLoad;
+$("sokoUndo").onclick=sokoUndo;$("sokoRestart").onclick=sokoRestart;
 $("sokoNext").onclick=()=>{SOKO.level++;try{localStorage.setItem("sokoLevel",SOKO.level)}catch(e){}sokoLoad();};
 document.addEventListener("keydown",e=>{
   if(!$("g-sokoban").classList.contains("on"))return;
@@ -2106,7 +2126,7 @@ document.addEventListener("keydown",e=>{
 });
 
 const DIFF={round:0,score:0,total:0,base:[],changed:[],diffs:new Set(),found:new Set(),miss:0,lock:true,cols:4};
-const DIFF_RULES=[[4,1],[4,2],[5,2],[5,3],[6,4]]; 
+const DIFF_RULES=[[4,1],[4,2],[5,2],[5,3],[6,4]];   // [grid size, number of differences] for each of the 5 rounds
 function diffStart(){DIFF.round=0;DIFF.score=0;DIFF.total=0;diffNext();}
 function diffNext(){
   if(DIFF.round>=5){
@@ -2115,7 +2135,7 @@ function diffNext(){
   }
   const [n,d]=DIFF_RULES[DIFF.round],count=n*n,pool=ITEMS.filter(i=>i.icon),base=shuffle(pool).slice(0,count),changed=base.slice();
   const idx=shuffle([...Array(count).keys()]).slice(0,d);
-  idx.forEach(i=>{
+  idx.forEach(i=>{   // swap in a look-alike (same item type) so it is not obvious
     const same=shuffle(pool.filter(x=>x.type===base[i].type&&!base.includes(x)&&!changed.includes(x)));
     changed[i]=same[0]||shuffle(pool.filter(x=>!base.includes(x)&&!changed.includes(x)))[0];
   });
@@ -2143,8 +2163,8 @@ function diffPick(i){
 }
 $("diffNew").onclick=diffStart;
 
-const GAMES = [["nikkidle", "Nikkidle", () => ndStart(true)], ["match", "Flip & Match", null], ["match3", "Currency Crush", () => m3Level(M3.lvl)], ["mahjong", "Mahjong", mjStart], ["sort", "Wardrobe Sort", wsStart, 1], ["missing", "Missing Piece", mpStart, 1], ["suitsort", "Suit Item Sort", ssStart, 1], ["words", "Word Wheel", wdStart, 1], ["shadow", "Which Suit?", shStart, 1], ["duel", "Suit Duel", duStart], ["slide", "Slide Puzzle", () => slStart()], ["gridlock", "Wardrobe Gridlock", glStart, 1], ["sudoku", "Attribute Sudoku", sudStart, 1], ["hang", "Guess the Item", hgStart, 1], ["catch", "Type Catcher", () => { $("ctMsg").textContent = "Drag or move the mouse to steer. Press Start!"; ctHud(); }, 1], ["memory", "Suit Memory Grid", () => memStart()], ["category", "Category Guess", catStart, 1], ["conn", "Suit Connections", cnStart], ["heart", "Rarity 2048", hvStart, 1], ["venn", "Venn Wardrobe", vnStart, 1], ["ladder", "Rarity Ladder", ladStart], ["bingo", "Suit Bingo", bgStart], ["puzzle", "Puzzle Piece", () => pzStart()], ["odd", "Odd Item Out", () => { $("odMsg").textContent = "Press Start when you are ready."; odInfo(); }, 1],
-["solitaire", "Wardrobe Deduction", dedStart, 1], ["tower", "Tower of Miraland", twStart, 1], ["flow", "Icon Flow", flowStart, 1], ["sokoban", "Wardrobe Sokoban", sokoStart, 1], ["difference", "Spot the Difference", diffStart, 1], ["uno", "Attribute Equation", eqStart, 1]];
+const GAMES = [["nikkidle", "Nikkidle", () => ndStart(true)], ["match", "Flip & Match", null], ["match3", "Currency Crush", () => m3Level(M3.lvl)], ["mahjong", "Mahjong", mjStart], ["sort", "Wardrobe Sort", wsStart, 1], ["missing", "Missing Piece", mpStart, 1], ["suitsort", "Suit Item Sort", ssStart, 1], ["words", "Word Wheel", wdStart, 1], ["shadow", "Which Suit?", shStart, 1], ["duel", "Suit Duel", duStart], ["slide", "Slide Puzzle", () => slStart()], ["gridlock", "Wardrobe Gridlock", glStart, 1], ["sudoku", "Attribute Sudoku", sudStart, 1], ["hang", "Guess the Item", hgStart, 1], ["catch", "Type Catcher", () => { $("ctMsg").textContent = "Drag or move the mouse to steer. Press Start!"; ctHud(); }, 1], ["memory", "Suit Memory Grid", () => memStart()], ["category", "Category Guess", catStart, 1], ["conn", "Suit Connections", cnStart], ["heart", "Heart 2048", hvStart, 1], ["venn", "Venn Wardrobe", vnStart, 1], ["ladder", "Rarity Ladder", ladStart], ["bingo", "Suit Bingo", bgStart], ["puzzle", "Puzzle Piece", () => pzStart()], ["odd", "Odd Item Out", () => { $("odMsg").textContent = "Press Start when you are ready."; odInfo(); }, 1],
+["solitaire", "Wardrobe Deduction", dedStart, 1], ["tower", "Tower of Miraland", twStart, 1], ["flow", "Icon Flow", flowStart, 1], ["sokoban", "Wardrobe Sokoban", sokoStart, 1], ["difference", "Spot the Difference", diffStart, 1], ["uno", "Attribute Equation", eqStart, 1]]; //5 games hidden and not on this list cuz I'm fixing the code
 const started = {};
 function openGame(id) {
   document.querySelectorAll(".game").forEach(g => g.classList.toggle("on", g.id === "g-" + id));
