@@ -1,3 +1,93 @@
-<!doctype html><meta charset="utf-8">
-<meta http-equiv="refresh" content="8;url=https://stylistencyclopedia.github.io/">
-<p>We've moved to <a href="https://stylistencyclopedia.github.io/">stylistencyclopedia.github.io</a>.</p>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stylist Encyclopedia has moved</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Outfit:wght@400;600;700&display=swap');
+*{box-sizing:border-box}
+:root{--bg:#fff8fb;--panel:#fff;--ink:#493d45;--muted:#887681;--accent:#df77a6;--line:#efd8e3;--good:#3f9a5c}
+body.dark{--bg:#171114;--panel:#241a20;--ink:#f3e7e2;--muted:#b7a09a;--accent:#e79a76;--line:#43303a}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--bg);color:var(--ink);font-family:'Outfit',system-ui,sans-serif;line-height:1.5}
+.card{width:min(520px,100%);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px 22px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+h1{font-family:'Fraunces',Georgia,serif;margin:0 0 6px;font-size:1.7rem}
+p{margin:8px 0}.muted{color:var(--muted);font-size:.9rem}
+.new{display:inline-block;margin:6px 0 2px;padding:6px 14px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:700;text-decoration:none;word-break:break-all}
+.summary{margin:16px 0;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 8%,transparent);font-size:.92rem}
+.btns{display:grid;gap:10px;margin-top:14px}
+button,a.btn{min-height:46px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 .95rem 'Outfit',sans-serif;cursor:pointer;text-decoration:none;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+button.primary{background:linear-gradient(120deg,var(--accent),#a77bd6);color:#fff;border-color:transparent}
+button:disabled{opacity:.5}
+#msg{min-height:1.4em;font-weight:700;margin-top:10px;font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="card" id="card" hidden>
+  <h1>We've moved!</h1>
+  <p>Stylist Encyclopedia now lives at</p>
+  <a class="new" href="https://stylistencyclopedia.github.io/">stylistencyclopedia.github.io</a>
+  <div class="summary" id="summary"></div>
+  <div class="btns">
+    <button class="primary" id="move">Move my data to the new site</button>
+    <button id="dl">Download a backup file</button>
+    <button id="copy">Copy backup text</button>
+    <a class="btn" href="https://stylistencyclopedia.github.io/">Open the new site without my data</a>
+  </div>
+  <div id="msg" role="status"></div>
+  <p class="muted">Nothing is deleted from this old address. "Move my data" opens the new site and asks you to confirm before importing.</p>
+</div>
+<script>
+const NEW = "https://stylistencyclopedia.github.io/";
+const OK = ["lnOwned", "lnDark", "lnos.server", "lnos.lang2", "lang2", "server", "ctBest", "custom", "dedBest", "eqBest", "flowLevel", "glBest", "glLevel", "hubFav", "hubRecent", "hvBest", "m3Level", "mjZoom", "mmBest", "nikkidle:", "odBest", "optimize", "pzN", "roomFree", "roomLevel", "roomMode", "roomPz", "roomStars", "roomTheme", "rsStats", "sokoLevel", "stageCode", "stageType", "sudBest", "sudLevel", "sudSize", "twBest"];
+const okKey = k => OK.some(p => k === p || k.startsWith(p));
+const $ = id => document.getElementById(id), say = t => { $("msg").textContent = t; };
+if (localStorage.getItem("lnDark") === "1") document.body.classList.add("dark");
+
+function collect() { const d = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), v = localStorage.getItem(k); if (okKey(k) && v != null && v.length < 1e6) d[k] = v; } return d; }
+const data = collect(), keys = Object.keys(data);
+if (!keys.length) { location.replace(NEW); }
+else {
+  $("card").hidden = false;
+  const wards = keys.filter(k => k.startsWith("lnOwned:")), count = wards.reduce((n, k) => { try { return n + JSON.parse(data[k]).length; } catch (e) { return n; } }, 0);
+  $("summary").innerHTML = `Found on this device:<br><b>${count}</b> owned item${count === 1 ? "" : "s"} across <b>${wards.length}</b> server${wards.length === 1 ? "" : "s"}, plus <b>${keys.length - wards.length}</b> setting / game-progress entr${keys.length - wards.length === 1 ? "y" : "ies"}.`;
+}
+
+function backupJson() { 
+  const servers = {}; Object.keys(data).filter(k => k.startsWith("lnOwned:")).forEach(k => { try { servers[k.slice(8)] = JSON.parse(data[k]).map(String); } catch (e) {} });
+  if (!Object.keys(servers).length && data.lnOwned) { try { servers.ln = JSON.parse(data.lnOwned).map(String); } catch (e) {} }
+  let server = "ln"; try { server = JSON.parse(data["lnos.server"]) || "ln"; } catch (e) {}
+  return JSON.stringify({ version: 2, servers, server, owned: servers[server] || [] }, null, 2);
+}
+async function pack(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let out = bytes;
+  if (window.CompressionStream) out = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+  let bin = ""; out.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+$("move").onclick = async () => {
+  try {
+    const p = await pack({ v: 1, data });
+    if (p.length > 150000) { say("That's too much data for a link. Use the backup file instead."); return; }
+    location.href = NEW + "#migrate=" + p;
+  } catch (e) { say("Couldn't prepare the transfer. Use the backup file instead."); }
+};
+$("dl").onclick = async () => {
+  const text = backupJson(), name = "love-nikki-owned.json", blob = new Blob([text], { type: "application/json" });
+  try {
+    const file = new File([blob], name, { type: "application/json" });
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Stylist Encyclopedia backup" }); say("Backup ready. On the new site use Import JSON."); return; }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = name; a.style.display = "none"; document.body.appendChild(a); a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 4000);
+  say("Backup downloaded. On the new site use Import JSON.");
+};
+$("copy").onclick = async () => {
+  const text = backupJson();
+  try { await navigator.clipboard.writeText(text); say("Copied! On the new site tap Paste backup."); } catch (e) { prompt("Copy this backup text and keep it safe:", text); }
+};
+</script>
+</body>
+</html>
